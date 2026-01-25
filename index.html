@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Space Dodge v1.0</title>
+    <style>
+        body {
+            margin: 0;
+            background: black;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        
+        #game {
+            width: 800px;
+            height: 600px;
+            background: #000033;
+            margin: 20px auto;
+            position: relative;
+            border: 2px solid white;
+            overflow: hidden;
+        }
+        
+        #ship {
+            width: 40px;
+            height: 60px;
+            position: absolute;
+            bottom: 20px;
+            left: 380px;
+            background: linear-gradient(to bottom, #4444ff, #000088);
+            border-radius: 20px 20px 5px 5px;
+        }
+        
+        #ship::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 15px;
+            width: 10px;
+            height: 15px;
+            background: #ff9900;
+            border-radius: 5px;
+        }
+        
+        .asteroid {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #888888, #333333);
+        }
+        
+        #score {
+            font-size: 24px;
+            margin: 10px;
+        }
+        
+        #game-over {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border: 2px solid white;
+            border-radius: 10px;
+        }
+        
+        button {
+            background: #4444ff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #6666ff;
+        }
+    </style>
+</head>
+<body>
+    <h1>🚀 Space Dodge v1.0</h1>
+    <div id="score">Score: <span id="score-value">0</span></div>
+    <div id="game">
+        <div id="ship"></div>
+        <div id="game-over">
+            <h2>Game Over!</h2>
+            <p>Final Score: <span id="final-score">0</span></p>
+            <button onclick="restartGame()">Play Again</button>
+        </div>
+    </div>
+    <p>Use ← → arrow keys to dodge asteroids!</p>
+    
+    <script>
+        // Game variables
+        let score = 0;
+        let gameActive = true;
+        let shipX = 380;
+        const shipSpeed = 10;
+        const gameWidth = 800;
+        const shipWidth = 40;
+        let asteroids = [];
+        let gameLoopId;
+        
+        // DOM elements
+        const shipElement = document.getElementById('ship');
+        const scoreElement = document.getElementById('score-value');
+        const gameOverElement = document.getElementById('game-over');
+        const finalScoreElement = document.getElementById('final-score');
+        const gameElement = document.getElementById('game');
+        
+        // Initialize game
+        function init() {
+            // Keyboard controls
+            document.addEventListener('keydown', (event) => {
+                if (!gameActive) return;
+                
+                if (event.key === 'ArrowLeft' && shipX > 0) {
+                    shipX -= shipSpeed;
+                } else if (event.key === 'ArrowRight' && shipX < gameWidth - shipWidth) {
+                    shipX += shipSpeed;
+                }
+                updateShipPosition();
+            });
+            
+            // Start game loop
+            gameLoopId = setInterval(gameLoop, 50);
+        }
+        
+        function updateShipPosition() {
+            shipElement.style.left = shipX + 'px';
+        }
+        
+        function gameLoop() {
+            if (!gameActive) return;
+            
+            // Increase score
+            score++;
+            scoreElement.textContent = score;
+            
+            // Randomly create new asteroids
+            if (Math.random() < 0.1) {
+                createAsteroid();
+            }
+            
+            // Move all asteroids
+            moveAsteroids();
+            
+            // Check collisions
+            checkCollisions();
+        }
+        
+        function createAsteroid() {
+            const size = Math.random() * 30 + 20;
+            const asteroid = document.createElement('div');
+            asteroid.className = 'asteroid';
+            asteroid.style.width = size + 'px';
+            asteroid.style.height = size + 'px';
+            asteroid.style.left = Math.random() * (gameWidth - size) + 'px';
+            asteroid.style.top = '-' + size + 'px';
+            asteroid.dataset.speed = Math.random() * 3 + 2; // Random speed
+            
+            gameElement.appendChild(asteroid);
+            asteroids.push({
+                element: asteroid,
+                x: parseInt(asteroid.style.left),
+                y: -size,
+                size: size,
+                speed: parseFloat(asteroid.dataset.speed)
+            });
+        }
+        
+        function moveAsteroids() {
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                const asteroid = asteroids[i];
+                asteroid.y += asteroid.speed;
+                asteroid.element.style.top = asteroid.y + 'px';
+                
+                // Remove asteroid if it goes off screen
+                if (asteroid.y > 600) {
+                    asteroid.element.remove();
+                    asteroids.splice(i, 1);
+                }
+            }
+        }
+        
+        function checkCollisions() {
+            const shipRect = {
+                left: shipX,
+                right: shipX + shipWidth,
+                top: 520, // Bottom area of game
+                bottom: 580
+            };
+            
+            for (const asteroid of asteroids) {
+                const asteroidRect = {
+                    left: asteroid.x,
+                    right: asteroid.x + asteroid.size,
+                    top: asteroid.y,
+                    bottom: asteroid.y + asteroid.size
+                };
+                
+                // Simple collision detection
+                if (shipRect.left < asteroidRect.right &&
+                    shipRect.right > asteroidRect.left &&
+                    shipRect.top < asteroidRect.bottom &&
+                    shipRect.bottom > asteroidRect.top) {
+                    
+                    gameOver();
+                    return;
+                }
+            }
+        }
+        
+        function gameOver() {
+            gameActive = false;
+            clearInterval(gameLoopId);
+            finalScoreElement.textContent = score;
+            gameOverElement.style.display = 'block';
+            
+            // Explosion effect
+            shipElement.style.background = '#ff0000';
+            setTimeout(() => {
+                shipElement.style.display = 'none';
+            }, 200);
+        }
+        
+        function restartGame() {
+            // Reset variables
+            score = 0;
+            gameActive = true;
+            shipX = 380;
+            asteroids = [];
+            
+            // Reset UI
+            scoreElement.textContent = '0';
+            gameOverElement.style.display = 'none';
+            shipElement.style.display = 'block';
+            shipElement.style.background = 'linear-gradient(to bottom, #4444ff, #000088)';
+            updateShipPosition();
+            
+            // Remove all asteroids
+            document.querySelectorAll('.asteroid').forEach(a => a.remove());
+            
+            // Restart game loop
+            clearInterval(gameLoopId);
+            gameLoopId = setInterval(gameLoop, 50);
+        }
+        
+        // Start the game when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
