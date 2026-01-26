@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Space Dodge v2.0</title>
+    <title>Space Dodge v2.0 - Fixed</title>
     <style>
+        /* [Keep all the same CSS styles from previous version] */
         body {
             margin: 0;
             background: linear-gradient(to bottom, #000000, #001122);
@@ -184,7 +185,7 @@
 </head>
 <body>
     <div class="header">
-        <h1>🚀 Space Dodge v2.0</h1>
+        <h1>🚀 Space Dodge v2.0 - FIXED</h1>
     </div>
     
     <div id="hud">
@@ -207,7 +208,7 @@
                 <p>🌠 Asteroids get faster every 1000 points</p>
                 <p>💥 Avoid collisions to survive!</p>
             </div>
-            <button onclick="startGame()">START GAME</button>
+            <button id="start-button">START GAME</button>
             <p style="margin-top: 20px; color: #aaa;">v2.0 - Lives System • Increasing Difficulty</p>
         </div>
         
@@ -216,20 +217,22 @@
             <h2 style="color: #ff4444;">🚨 GAME OVER 🚨</h2>
             <p>Final Score: <span id="final-score" style="color: #00ffaa; font-size: 24px;">0</span></p>
             <p>Level Reached: <span id="final-level">1</span></p>
-            <button onclick="restartGame()">PLAY AGAIN</button>
-            <button onclick="showStartScreen()">MAIN MENU</button>
+            <button id="restart-button">PLAY AGAIN</button>
+            <button id="menu-button">MAIN MENU</button>
         </div>
     </div>
     
     <div style="margin-top: 20px;">
-        <button onclick="toggleSound()">🔊 Toggle Sound</button>
-        <button onclick="resetGame()">🔄 Reset Game</button>
+        <button id="sound-button">🔊 Toggle Sound</button>
+        <button id="reset-button">🔄 Reset Game</button>
     </div>
     
     <script>
         // ====================
-        // GAME CONFIGURATION
+        // GLOBAL VARIABLES
         // ====================
+        let gameLoopId = null; // This was missing - causes the button issue!
+        let gameState = null;
         const config = {
             initialLives: 3,
             levelUpScore: 1000,
@@ -237,22 +240,6 @@
             maxAsteroidSpeed: 8,
             asteroidSpawnRate: 0.1,
             soundEnabled: true
-        };
-
-        // ====================
-        // GAME STATE
-        // ====================
-        let gameState = {
-            score: 0,
-            lives: config.initialLives,
-            level: 1,
-            gameActive: false,
-            shipX: 380,
-            asteroids: [],
-            particles: [],
-            gameLoopId: null,
-            asteroidSpeed: config.baseAsteroidSpeed,
-            keysPressed: {}
         };
 
         // ====================
@@ -268,59 +255,28 @@
             finalScore: document.getElementById('final-score'),
             finalLevel: document.getElementById('final-level'),
             startScreen: document.getElementById('start-screen'),
-            game: document.getElementById('game')
+            game: document.getElementById('game'),
+            startButton: document.getElementById('start-button'),
+            restartButton: document.getElementById('restart-button'),
+            menuButton: document.getElementById('menu-button'),
+            soundButton: document.getElementById('sound-button'),
+            resetButton: document.getElementById('reset-button')
         };
 
         // ====================
-        // AUDIO SETUP
+        // INITIALIZE GAME
         // ====================
-        const audio = {
-            move: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'), // Beep sound
-            explosion: new Audio('data:audio/wav;base64,UklGRqYAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'), // Explosion sound
-            hit: new Audio('data:audio/wav;base64,UklGRpAAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ') // Hit sound
-        };
-
-        // Generate simple beep sounds (base64 encoded)
-        function generateBeepSound() {
-            const sampleRate = 44100;
-            const duration = 0.1;
-            const frequency = 800;
+        function initGame() {
+            // Set up event listeners
+            elements.startButton.addEventListener('click', startGame);
+            elements.restartButton.addEventListener('click', restartGame);
+            elements.menuButton.addEventListener('click', showStartScreen);
+            elements.soundButton.addEventListener('click', toggleSound);
+            elements.resetButton.addEventListener('click', resetGame);
             
-            const context = new (window.AudioContext || window.webkitAudioContext)();
-            const oscillator = context.createOscillator();
-            const gainNode = context.createGain();
-            
-            oscillator.connect(gainNode);
-            gainNode.connect(context.destination);
-            
-            oscillator.frequency.value = frequency;
-            oscillator.type = 'sine';
-            
-            gainNode.gain.setValueAtTime(0.3, context.currentTime);
-            gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration);
-            
-            oscillator.start(context.currentTime);
-            oscillator.stop(context.currentTime + duration);
-        }
-
-        // ====================
-        // GAME INITIALIZATION
-        // ====================
-        function init() {
             // Keyboard controls
-            document.addEventListener('keydown', (event) => {
-                if (!gameState.gameActive) return;
-                
-                gameState.keysPressed[event.key] = true;
-                
-                if (config.soundEnabled && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
-                    generateBeepSound();
-                }
-            });
-            
-            document.addEventListener('keyup', (event) => {
-                gameState.keysPressed[event.key] = false;
-            });
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
             
             // Prevent arrow key scrolling
             window.addEventListener('keydown', (e) => {
@@ -329,24 +285,127 @@
                 }
             });
             
-            updateLivesDisplay();
+            // Initialize game state
+            resetGame();
         }
 
         // ====================
-        // GAME FUNCTIONS
+        // GAME STATE FUNCTIONS
         // ====================
+        function createNewGameState() {
+            return {
+                score: 0,
+                lives: config.initialLives,
+                level: 1,
+                gameActive: false,
+                shipX: 380,
+                asteroids: [],
+                particles: [],
+                asteroidSpeed: config.baseAsteroidSpeed,
+                keysPressed: {}
+            };
+        }
+
+        function resetGame() {
+            // Clear any existing game loop
+            if (gameLoopId) {
+                clearInterval(gameLoopId);
+                gameLoopId = null;
+            }
+            
+            // Create new game state
+            gameState = createNewGameState();
+            
+            // Clear all game objects
+            document.querySelectorAll('.asteroid, .particle, .explosion').forEach(el => el.remove());
+            
+            // Reset UI
+            elements.score.textContent = '0';
+            elements.level.textContent = '1';
+            elements.speed.textContent = 'Normal';
+            elements.ship.style.display = 'block';
+            elements.ship.style.background = 'linear-gradient(to bottom, #4444ff, #000088)';
+            elements.ship.style.left = '380px';
+            elements.gameOver.style.display = 'none';
+            
+            updateLivesDisplay();
+        }
+
         function startGame() {
             resetGame();
             elements.startScreen.style.display = 'none';
             gameState.gameActive = true;
+            
+            // Start the game loop
             gameLoopId = setInterval(gameLoop, 50);
+            console.log("Game started! Game loop ID:", gameLoopId); // Debug
         }
 
+        function restartGame() {
+            startGame();
+        }
+
+        function showStartScreen() {
+            if (gameLoopId) {
+                clearInterval(gameLoopId);
+                gameLoopId = null;
+            }
+            
+            elements.gameOver.style.display = 'none';
+            elements.startScreen.style.display = 'flex';
+            gameState.gameActive = false;
+        }
+
+        // ====================
+        // INPUT HANDLING
+        // ====================
+        function handleKeyDown(event) {
+            if (!gameState || !gameState.gameActive) return;
+            
+            gameState.keysPressed[event.key] = true;
+            
+            // Play sound for movement
+            if (config.soundEnabled && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+                playBeepSound();
+            }
+        }
+
+        function handleKeyUp(event) {
+            if (!gameState) return;
+            gameState.keysPressed[event.key] = false;
+        }
+
+        function playBeepSound() {
+            // Simple beep using Web Audio API
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                console.log("Audio not supported");
+            }
+        }
+
+        // ====================
+        // MAIN GAME LOOP
+        // ====================
         function gameLoop() {
-            if (!gameState.gameActive) return;
+            if (!gameState || !gameState.gameActive) return;
             
             // Update score
-            gameState.score += gameState.level; // Higher levels give more points
+            gameState.score += gameState.level;
             elements.score.textContent = gameState.score;
             
             // Check level up
@@ -393,12 +452,14 @@
             }
         }
 
+        // ====================
+        // ASTEROID FUNCTIONS
+        // ====================
         function createAsteroid() {
             const size = Math.random() * 30 + 20;
             const asteroid = document.createElement('div');
             asteroid.className = 'asteroid';
             
-            // Random asteroid color
             const colors = ['#888888', '#666666', '#555555', '#777777'];
             asteroid.style.background = `radial-gradient(circle at 30% 30%, ${colors[Math.floor(Math.random() * colors.length)]}, #333333)`;
             
@@ -426,7 +487,6 @@
                 asteroid.y += asteroid.speed;
                 asteroid.element.style.top = asteroid.y + 'px';
                 
-                // Remove if off screen
                 if (asteroid.y > 600) {
                     asteroid.element.remove();
                     gameState.asteroids.splice(i, 1);
@@ -434,6 +494,9 @@
             }
         }
 
+        // ====================
+        // COLLISION & PARTICLES
+        // ====================
         function checkCollisions() {
             const shipRect = {
                 left: gameState.shipX,
@@ -471,7 +534,7 @@
             
             // Play hit sound
             if (config.soundEnabled) {
-                generateBeepSound();
+                playBeepSound();
             }
             
             // Lose a life
@@ -548,6 +611,9 @@
             }
         }
 
+        // ====================
+        // GAME MECHANICS
+        // ====================
         function checkLevelUp() {
             const newLevel = Math.floor(gameState.score / config.levelUpScore) + 1;
             if (newLevel > gameState.level) {
@@ -587,6 +653,7 @@
         function gameOver() {
             gameState.gameActive = false;
             clearInterval(gameLoopId);
+            gameLoopId = null;
             
             elements.finalScore.textContent = gameState.score;
             elements.finalLevel.textContent = gameState.level;
@@ -597,57 +664,16 @@
             elements.ship.style.display = 'none';
         }
 
-        function restartGame() {
-            elements.gameOver.style.display = 'none';
-            startGame();
-        }
-
-        function showStartScreen() {
-            elements.gameOver.style.display = 'none';
-            elements.startScreen.style.display = 'flex';
-            resetGame();
-        }
-
-        function resetGame() {
-            gameState = {
-                score: 0,
-                lives: config.initialLives,
-                level: 1,
-                gameActive: false,
-                shipX: 380,
-                asteroids: [],
-                particles: [],
-                gameLoopId: null,
-                asteroidSpeed: config.baseAsteroidSpeed,
-                keysPressed: {}
-            };
-            
-            // Clear asteroids and particles
-            document.querySelectorAll('.asteroid, .particle, .explosion').forEach(el => el.remove());
-            
-            // Reset UI
-            elements.score.textContent = '0';
-            elements.level.textContent = '1';
-            elements.speed.textContent = 'Normal';
-            elements.ship.style.display = 'block';
-            elements.ship.style.background = 'linear-gradient(to bottom, #4444ff, #000088)';
-            elements.ship.style.left = '380px';
-            
-            updateLivesDisplay();
-            
-            if (gameLoopId) {
-                clearInterval(gameLoopId);
-            }
-        }
-
         function toggleSound() {
             config.soundEnabled = !config.soundEnabled;
-            const btn = document.querySelector('button[onclick="toggleSound()"]');
-            btn.textContent = config.soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+            elements.soundButton.textContent = config.soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
         }
 
-        // Initialize the game
-        window.onload = init;
+        // ====================
+        // START THE GAME
+        // ====================
+        // Initialize when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
     </script>
 </body>
 </html>
