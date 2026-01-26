@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Space Dodge v3.2 - Fixed & Optimized</title>
+    <title>Space Dodge v3.4 - Music Switch</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
         :root {
@@ -110,7 +110,73 @@
             margin-bottom: 15px;
         }
         
-        /* HUD - Smaller */
+        /* Music Display */
+        #music-display {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            color: #88ccff;
+            border: 1px solid rgba(136, 204, 255, 0.3);
+            z-index: 200;
+            display: none;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(-100px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .music-icon {
+            margin-right: 8px;
+            animation: musicPulse 2s infinite;
+        }
+        
+        @keyframes musicPulse {
+            0%, 100% { opacity: 0.7; }
+            50% { opacity: 1; }
+        }
+        
+        /* Music Controls */
+        .music-controls {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .music-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+        }
+        
+        .music-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px var(--primary);
+        }
+        
+        #switch-music-btn {
+            background: linear-gradient(135deg, #ff416c, #ff4b2b);
+        }
+        
+        /* HUD */
         #hud {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -140,7 +206,7 @@
             font-size: 1.1em;
         }
         
-        /* Power-up Display - Smaller */
+        /* Power-up Display */
         #powerup-display {
             display: flex;
             gap: 10px;
@@ -173,7 +239,7 @@
             box-shadow: 0 0 10px currentColor;
         }
         
-        /* Tooltips - Smaller and positioned better */
+        /* Tooltips */
         .powerup-tooltip {
             position: absolute;
             bottom: calc(100% + 5px);
@@ -198,7 +264,7 @@
             opacity: 1;
         }
         
-        /* Ship - Smaller */
+        /* Ship */
         #ship {
             position: absolute;
             width: 40px;
@@ -240,7 +306,7 @@
             left: 7.5px;
         }
         
-        /* Asteroids - Smaller */
+        /* Asteroids */
         .asteroid {
             position: absolute;
             border-radius: 50%;
@@ -268,7 +334,7 @@
             background: radial-gradient(circle at 30% 30%, #ff00ff, #990099);
         }
         
-        /* Power-up Items - Smaller */
+        /* Power-up Items */
         .powerup {
             position: absolute;
             width: 25px;
@@ -282,7 +348,7 @@
             animation: float 2s infinite ease-in-out;
         }
         
-        /* Bullets - Smaller */
+        /* Bullets */
         .bullet {
             position: absolute;
             width: 4px;
@@ -292,7 +358,7 @@
             z-index: 95;
         }
         
-        /* Boss - Smaller */
+        /* Boss */
         .boss {
             position: absolute;
             width: 150px;
@@ -337,7 +403,7 @@
             padding: 20px;
         }
         
-        /* Buttons - Smaller */
+        /* Buttons */
         .button {
             background: linear-gradient(135deg, var(--primary), var(--secondary));
             color: white;
@@ -356,29 +422,6 @@
         .button:hover {
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(106, 17, 203, 0.4);
-        }
-        
-        /* Music Controls */
-        .music-control {
-            position: fixed;
-            top: 15px;
-            right: 15px;
-            z-index: 1000;
-        }
-        
-        .music-btn {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: white;
-            font-size: 1.2em;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
         }
         
         /* Mobile Controls */
@@ -429,6 +472,11 @@
                 min-width: 150px;
             }
             
+            .music-controls {
+                top: 10px;
+                right: 10px;
+            }
+            
             #mobile-controls {
                 display: flex;
             }
@@ -446,15 +494,16 @@
         <div class="stars"></div>
     </div>
     
-    <!-- Music Control -->
-    <div class="music-control">
+    <!-- Music Controls -->
+    <div class="music-controls">
         <button class="music-btn" id="music-toggle">🎵</button>
+        <button class="music-btn" id="switch-music-btn" title="Switch Track">⏭️</button>
     </div>
     
     <div class="container">
         <div class="header">
-            <h1 class="game-title">Space Dodge v3.2</h1>
-            <div class="game-subtitle">Fixed & Optimized</div>
+            <h1 class="game-title">Space Dodge v3.4</h1>
+            <div class="game-subtitle">Music Switch • Perfect Collisions</div>
         </div>
         
         <!-- Game HUD -->
@@ -507,6 +556,12 @@
         
         <!-- Game Area -->
         <div id="game-area">
+            <!-- Music Display -->
+            <div id="music-display">
+                <span class="music-icon">🎵</span>
+                <span id="now-playing">Now Playing: Approching Nirvanna - Mount olympus</span>
+            </div>
+            
             <!-- Start Screen -->
             <div id="start-screen" class="screen">
                 <h2 style="color: var(--warning); font-size: 2em;">SPACE DODGE</h2>
@@ -522,6 +577,7 @@
                 
                 <div style="background: rgba(0, 0, 0, 0.3); padding: 15px; border-radius: 8px; max-width: 500px;">
                     <p style="margin: 5px 0; font-size: 0.9em;">← → Move • SPACE Shoot • P Pause</p>
+                    <p style="margin: 5px 0; font-size: 0.9em; color: #a8ff78;">🎵 Music: Toggle On/Off • ⏭️ Switch Track</p>
                 </div>
             </div>
             
@@ -532,6 +588,11 @@
                     <button class="button" id="resume-button">▶️ RESUME</button>
                     <button class="button" id="restart-button">🔄 RESTART</button>
                     <button class="button" id="quit-button">🏠 MENU</button>
+                </div>
+                <div style="margin-top: 20px;">
+                    <button class="button" id="switch-music-pause" style="background: linear-gradient(135deg, #ff416c, #ff4b2b);">
+                        ⏭️ SWITCH MUSIC
+                    </button>
                 </div>
             </div>
             
@@ -564,6 +625,9 @@
             <p style="margin: 0; font-size: 0.9em; color: #88ccff;">
                 🎮 Arrow Keys to move • SPACE to shoot • P to Pause
             </p>
+            <p style="margin: 5px 0 0; font-size: 0.9em; color: #a8ff78;">
+                🎵 M to toggle music • Click ⏭️ to switch tracks
+            </p>
         </div>
         
         <!-- Game Controls -->
@@ -574,15 +638,26 @@
         </div>
     </div>
 
-    <!-- YouTube Music Embed -->
-    <iframe 
-        id="background-music" 
-        style="display: none;" 
-        src="https://www.youtube.com/embed/fe2s-7IYg-0?enablejsapi=1&autoplay=0&controls=0&showinfo=0&rel=0&loop=1&playlist=fe2s-7IYg-0" 
-        frameborder="0" 
-        allow="autoplay; encrypted-media" 
-        allowfullscreen>
-    </iframe>
+    <!-- YouTube Music Embeds (hidden) -->
+    <div style="display: none;">
+        <!-- Track 1: Approaching Nirvanna - Mount olympus -->
+        <iframe 
+            id="music-track1" 
+            src="https://www.youtube.com/embed/fe2s-7IYg-0?enablejsapi=1&autoplay=0&controls=0&showinfo=0&rel=0&loop=1&playlist=fe2s-7IYg-0" 
+            frameborder="0" 
+            allow="autoplay; encrypted-media" 
+            allowfullscreen>
+        </iframe>
+        
+        <!-- Track 2: Cartoon, Jéja - On & On -->
+        <iframe 
+            id="music-track2" 
+            src="https://www.youtube.com/embed/K4DyBUG242c?enablejsapi=1&autoplay=0&controls=0&showinfo=0&rel=0&loop=1&playlist=K4DyBUG242c" 
+            frameborder="0" 
+            allow="autoplay; encrypted-media" 
+            allowfullscreen>
+        </iframe>
+    </div>
     
     <script>
         // ====================
@@ -592,9 +667,9 @@
             INITIAL_LIVES: 3,
             LEVEL_UP_SCORE: 1000,
             BOSS_LEVEL: 5,
-            ASTEROID_SPAWN_RATE: 0.03, // Further reduced
-            MAX_ASTEROIDS: 10, // Further reduced
-            POWERUP_CHANCE: 0.008, // Further reduced
+            ASTEROID_SPAWN_RATE: 0.03,
+            MAX_ASTEROIDS: 10,
+            POWERUP_CHANCE: 0.008,
             POWERUP_DURATION: 10000,
             BOSS_HEALTH: 15,
             SOUND_ENABLED: true,
@@ -602,12 +677,14 @@
             SHOT_COOLDOWN: 400,
             ASTEROID_SPEED: {
                 min: 1,
-                max: 4 // Slower
+                max: 4
             },
             ASTEROID_SIZE: {
-                min: 15, // Smaller
-                max: 35  // Smaller
-            }
+                min: 15,
+                max: 35
+            },
+            COLLISION_TOLERANCE: 5,
+            SHIP_HITBOX_SCALE: 0.8
         };
 
         // ====================
@@ -621,6 +698,9 @@
             paused: false,
             victory: false,
             shipX: 0,
+            shipY: 0,
+            shipWidth: 40,
+            shipHeight: 60,
             powerups: {
                 shield: { active: false, endTime: 0 },
                 slowmo: { active: false, endTime: 0 },
@@ -638,12 +718,79 @@
                 inverted: false,
                 slowed: false
             },
-            gameLoopId: null, // FIX: Add game loop ID tracking
-            isMobile: false
+            gameLoopId: null,
+            isMobile: false,
+            currentMusicTrack: 1,
+            musicPlayers: [],
+            trackNames: {
+                1: "Approaching Nirvanna - Mount olympus",
+                2: "Cartoon, Jéja - On & On"
+            }
         };
 
-        // YouTube Player
-        let youtubePlayer = null;
+        // ====================
+        // COLLISION DETECTION FUNCTIONS
+        // ====================
+        
+        function circlesCollide(x1, y1, r1, x2, y2, r2) {
+            const dx = x1 - x2;
+            const dy = y1 - y2;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+            return distance < (r1 + r2);
+        }
+
+        function checkShipCollision(asteroid) {
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return false;
+            
+            const shipCenterX = gameState.shipX + (gameState.shipWidth * 0.5);
+            const shipCenterY = gameArea.offsetHeight - 30;
+            
+            const asteroidCenterX = asteroid.x + (asteroid.size * 0.5);
+            const asteroidCenterY = asteroid.y + (asteroid.size * 0.5);
+            
+            const shipRadius = (gameState.shipWidth * CONFIG.SHIP_HITBOX_SCALE) * 0.5;
+            const asteroidRadius = asteroid.size * 0.5;
+            
+            return circlesCollide(
+                shipCenterX, shipCenterY, shipRadius,
+                asteroidCenterX, asteroidCenterY, asteroidRadius
+            );
+        }
+
+        function checkBulletCollision(bullet, asteroid) {
+            const bulletCenterX = bullet.x + 2;
+            const bulletCenterY = bullet.y + 7.5;
+            
+            const asteroidCenterX = asteroid.x + (asteroid.size * 0.5);
+            const asteroidCenterY = asteroid.y + (asteroid.size * 0.5);
+            
+            const bulletRadius = 3;
+            const asteroidRadius = asteroid.size * 0.5;
+            
+            return circlesCollide(
+                bulletCenterX, bulletCenterY, bulletRadius,
+                asteroidCenterX, asteroidCenterY, asteroidRadius
+            );
+        }
+
+        function checkPowerupCollision(powerup) {
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return false;
+            
+            const shipCenterX = gameState.shipX + (gameState.shipWidth * 0.5);
+            const shipCenterY = gameArea.offsetHeight - 30;
+            const shipRadius = (gameState.shipWidth * CONFIG.SHIP_HITBOX_SCALE) * 0.5;
+            
+            const powerupCenterX = powerup.x + 12.5;
+            const powerupCenterY = powerup.y + 12.5;
+            const powerupRadius = 12.5;
+            
+            return circlesCollide(
+                shipCenterX, shipCenterY, shipRadius,
+                powerupCenterX, powerupCenterY, powerupRadius
+            );
+        }
 
         // ====================
         // INITIALIZATION
@@ -651,47 +798,998 @@
         function init() {
             console.log("Initializing game...");
             
-            // Set up game area
             const gameArea = document.getElementById('game-area');
             gameState.shipX = gameArea.offsetWidth / 2 - 20;
+            gameState.shipY = gameArea.offsetHeight - 90;
             
-            // Set up event listeners
             setupEventListeners();
-            
-            // Initialize YouTube player
-            initYouTubePlayer();
-            
-            // Show start screen
+            initYouTubePlayers();
             resetGame();
             
             console.log("🚀 Game initialized successfully");
         }
 
-        function initYouTubePlayer() {
-            // Load YouTube API
+        function initYouTubePlayers() {
             const tag = document.createElement('script');
             tag.src = "https://www.youtube.com/iframe_api";
             const firstScriptTag = document.getElementsByTagName('script')[0];
             firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
             
-            // This function will be called by YouTube API
             window.onYouTubeIframeAPIReady = function() {
-                youtubePlayer = new YT.Player('background-music', {
+                gameState.musicPlayers[1] = new YT.Player('music-track1', {
                     events: {
-                        'onReady': onPlayerReady,
-                        'onStateChange': onPlayerStateChange
+                        'onReady': () => onPlayerReady(1),
+                        'onStateChange': (event) => onPlayerStateChange(1, event)
+                    }
+                });
+                
+                gameState.musicPlayers[2] = new YT.Player('music-track2', {
+                    events: {
+                        'onReady': () => onPlayerReady(2),
+                        'onStateChange': (event) => onPlayerStateChange(2, event)
                     }
                 });
             };
         }
 
-        function onPlayerReady(event) {
-            console.log("YouTube player ready");
-            // Player is ready, we'll control it via buttons
+        function onPlayerReady(trackNumber) {
+            console.log(`YouTube player ${trackNumber} ready`);
         }
 
-        function onPlayerStateChange(event) {
-            // Handle player state changes if needed
+        function onPlayerStateChange(trackNumber, event) {
+            if (event.data === YT.PlayerState.ENDED) {
+                if (gameState.musicPlayers[trackNumber]) {
+                    gameState.musicPlayers[trackNumber].seekTo(0);
+                    gameState.musicPlayers[trackNumber].playVideo();
+                }
+            }
+        }
+
+        // ====================
+        // MUSIC MANAGEMENT
+        // ====================
+        function playMusic() {
+            if (!CONFIG.MUSIC_ENABLED) return;
+            
+            // Stop all tracks first
+            gameState.musicPlayers.forEach((player, index) => {
+                if (player && index > 0) {
+                    player.pauseVideo();
+                }
+            });
+            
+            // Play current track
+            const currentPlayer = gameState.musicPlayers[gameState.currentMusicTrack];
+            if (currentPlayer) {
+                currentPlayer.playVideo();
+                updateMusicDisplay();
+            }
+        }
+
+        function stopMusic() {
+            gameState.musicPlayers.forEach((player, index) => {
+                if (player && index > 0) {
+                    player.pauseVideo();
+                }
+            });
+            hideMusicDisplay();
+        }
+
+        function toggleMusic() {
+            CONFIG.MUSIC_ENABLED = !CONFIG.MUSIC_ENABLED;
+            const btn = document.getElementById('music-toggle');
+            
+            if (CONFIG.MUSIC_ENABLED) {
+                playMusic();
+                if (btn) btn.textContent = '🎵';
+            } else {
+                stopMusic();
+                if (btn) btn.textContent = '🔇';
+            }
+            playSound('click');
+        }
+
+        function switchMusicTrack() {
+            // Switch to next track
+            gameState.currentMusicTrack = gameState.currentMusicTrack === 1 ? 2 : 1;
+            
+            if (CONFIG.MUSIC_ENABLED) {
+                playMusic();
+            }
+            
+            // Show feedback
+            showMusicSwitchFeedback();
+            playSound('powerupCollect');
+        }
+
+        function updateMusicDisplay() {
+            const musicDisplay = document.getElementById('music-display');
+            const nowPlaying = document.getElementById('now-playing');
+            
+            if (!musicDisplay || !nowPlaying) return;
+            
+            nowPlaying.textContent = `Now Playing: ${gameState.trackNames[gameState.currentMusicTrack]}`;
+            musicDisplay.style.display = 'block';
+            
+            // Update switch button tooltip
+            const switchBtn = document.getElementById('switch-music-btn');
+            if (switchBtn) {
+                const nextTrack = gameState.currentMusicTrack === 1 ? 2 : 1;
+                switchBtn.title = `Switch to: ${gameState.trackNames[nextTrack]}`;
+            }
+            
+            // Auto-hide after 5 seconds
+            clearTimeout(gameState.musicDisplayTimeout);
+            gameState.musicDisplayTimeout = setTimeout(() => {
+                musicDisplay.style.display = 'none';
+            }, 5000);
+        }
+
+        function showMusicSwitchFeedback() {
+            const musicDisplay = document.getElementById('music-display');
+            const nowPlaying = document.getElementById('now-playing');
+            
+            if (!musicDisplay || !nowPlaying) return;
+            
+            // Show "Switching to..." message
+            nowPlaying.textContent = `Switching to: ${gameState.trackNames[gameState.currentMusicTrack]}`;
+            musicDisplay.style.display = 'block';
+            musicDisplay.style.background = 'rgba(255, 65, 108, 0.7)';
+            
+            // Revert after 2 seconds
+            setTimeout(() => {
+                if (CONFIG.MUSIC_ENABLED) {
+                    musicDisplay.style.background = 'rgba(0, 0, 0, 0.7)';
+                    updateMusicDisplay();
+                }
+            }, 2000);
+            
+            // Auto-hide after 3 seconds
+            clearTimeout(gameState.musicDisplayTimeout);
+            gameState.musicDisplayTimeout = setTimeout(() => {
+                musicDisplay.style.display = 'none';
+            }, 3000);
+        }
+
+        function hideMusicDisplay() {
+            const musicDisplay = document.getElementById('music-display');
+            if (musicDisplay) {
+                musicDisplay.style.display = 'none';
+            }
+        }
+
+        // ====================
+        // GAME FLOW
+        // ====================
+        function startGame() {
+            console.log("Starting game...");
+            
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('victory-screen').style.display = 'none';
+            document.getElementById('pause-screen').style.display = 'none';
+            
+            resetGame();
+            gameState.gameActive = true;
+            gameState.paused = false;
+            gameState.victory = false;
+            
+            if (gameState.gameLoopId) {
+                cancelAnimationFrame(gameState.gameLoopId);
+                gameState.gameLoopId = null;
+            }
+            
+            if (CONFIG.MUSIC_ENABLED) {
+                playMusic();
+            }
+            
+            gameLoop();
+            
+            console.log("Game started successfully");
+        }
+
+        function restartGame() {
+            console.log("Restarting game...");
+            document.getElementById('pause-screen').style.display = 'none';
+            startGame();
+        }
+
+        function showStartScreen() {
+            console.log("Showing start screen...");
+            
+            gameState.gameActive = false;
+            gameState.paused = false;
+            if (gameState.gameLoopId) {
+                cancelAnimationFrame(gameState.gameLoopId);
+                gameState.gameLoopId = null;
+            }
+            
+            stopMusic();
+            
+            document.getElementById('pause-screen').style.display = 'none';
+            document.getElementById('victory-screen').style.display = 'none';
+            document.getElementById('start-screen').style.display = 'flex';
+            
+            resetGame();
+        }
+
+        function continueAfterVictory() {
+            console.log("Continuing after victory...");
+            document.getElementById('victory-screen').style.display = 'none';
+            gameState.level++;
+            gameState.gameActive = true;
+            gameState.victory = false;
+            gameLoop();
+        }
+
+        function togglePause() {
+            if (!gameState.gameActive || gameState.victory) return;
+            
+            gameState.paused = !gameState.paused;
+            const pauseScreen = document.getElementById('pause-screen');
+            
+            if (gameState.paused) {
+                pauseScreen.style.display = 'flex';
+                stopMusic();
+            } else {
+                pauseScreen.style.display = 'none';
+                if (CONFIG.MUSIC_ENABLED) {
+                    playMusic();
+                }
+                gameLoop();
+            }
+            playSound('click');
+        }
+
+        // ====================
+        // GAME LOOP
+        // ====================
+        function gameLoop() {
+            if (!gameState.gameActive || gameState.paused || gameState.victory) {
+                return;
+            }
+            
+            try {
+                updateShip();
+                updateAsteroids();
+                updateBullets();
+                updatePowerups();
+                updateBoss();
+                updateParticles();
+                updatePowerupTimers();
+                
+                checkAllCollisions();
+                
+                if (gameState.asteroids.length < CONFIG.MAX_ASTEROIDS) {
+                    spawnAsteroid();
+                }
+                spawnPowerup();
+                
+                updateUI();
+                
+                if (gameState.boss && gameState.boss.health <= 0) {
+                    showVictory();
+                    return;
+                }
+                
+                gameState.gameLoopId = requestAnimationFrame(gameLoop);
+                
+            } catch (error) {
+                console.error("Error in game loop:", error);
+                if (gameState.gameActive) {
+                    gameState.gameLoopId = requestAnimationFrame(gameLoop);
+                }
+            }
+        }
+
+        // ====================
+        // GAME OBJECT UPDATES
+        // ====================
+        function updateShip() {
+            const gameArea = document.getElementById('game-area');
+            const shipElement = document.getElementById('ship');
+            
+            if (!gameArea || !shipElement) return;
+            
+            let speed = 6;
+            if (gameState.specialEffects.slowed) speed *= 0.5;
+            
+            if (gameState.keys.ArrowLeft) {
+                gameState.shipX -= gameState.specialEffects.inverted ? -speed : speed;
+            }
+            if (gameState.keys.ArrowRight) {
+                gameState.shipX -= gameState.specialEffects.inverted ? speed : -speed;
+            }
+            
+            gameState.shipX = Math.max(10, Math.min(gameArea.offsetWidth - 50, gameState.shipX));
+            
+            shipElement.style.left = `${gameState.shipX}px`;
+            gameState.shipY = gameArea.offsetHeight - 90;
+            
+            if (gameState.keys[' ']) {
+                shoot();
+            }
+        }
+
+        function shoot() {
+            const now = Date.now();
+            const cooldown = gameState.powerups.rapidfire.active ? CONFIG.SHOT_COOLDOWN / 2 : CONFIG.SHOT_COOLDOWN;
+            
+            if (now - gameState.lastShot < cooldown) return;
+            
+            gameState.lastShot = now;
+            
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return;
+            
+            const bullet = document.createElement('div');
+            bullet.className = 'bullet';
+            bullet.style.left = `${gameState.shipX + 18}px`;
+            bullet.style.top = `${gameArea.offsetHeight - 70}px`;
+            
+            gameArea.appendChild(bullet);
+            
+            gameState.bullets.push({
+                element: bullet,
+                x: gameState.shipX + 18,
+                y: gameArea.offsetHeight - 70
+            });
+            
+            playSound('shoot');
+        }
+
+        // ====================
+        // COLLISION DETECTION
+        // ====================
+        function checkAllCollisions() {
+            // Check bullet-asteroid collisions
+            for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+                const bullet = gameState.bullets[i];
+                
+                for (let j = gameState.asteroids.length - 1; j >= 0; j--) {
+                    const asteroid = gameState.asteroids[j];
+                    
+                    if (checkBulletCollision(bullet, asteroid)) {
+                        handleBulletHit(bullet, i, asteroid, j);
+                        break;
+                    }
+                }
+                
+                // Check bullet-boss collisions
+                if (gameState.boss) {
+                    const bulletCenterX = bullet.x + 2;
+                    const bulletCenterY = bullet.y + 7.5;
+                    const bossCenterX = gameState.boss.x + 75;
+                    const bossCenterY = gameState.boss.y + 37.5;
+                    
+                    const bossRadius = 50;
+                    const bulletRadius = 3;
+                    
+                    const dx = bulletCenterX - bossCenterX;
+                    const dy = bulletCenterY - bossCenterY;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (distance < bulletRadius + bossRadius) {
+                        handleBossHit(bullet, i);
+                        break;
+                    }
+                }
+            }
+            
+            // Check ship-asteroid collisions
+            for (let i = gameState.asteroids.length - 1; i >= 0; i--) {
+                const asteroid = gameState.asteroids[i];
+                
+                if (checkShipCollision(asteroid)) {
+                    handleAsteroidCollision(asteroid, i);
+                    break;
+                }
+            }
+            
+            // Check power-up collisions
+            for (let i = gameState.powerupItems.length - 1; i >= 0; i--) {
+                const powerup = gameState.powerupItems[i];
+                
+                if (checkPowerupCollision(powerup)) {
+                    collectPowerup(powerup, i);
+                }
+            }
+        }
+
+        function handleAsteroidCollision(asteroid, asteroidIndex) {
+            console.log("Asteroid collision detected!", asteroid.type);
+            
+            if (gameState.powerups.shield.active) {
+                addScore(asteroid.value * 2);
+                gameState.powerups.shield.active = false;
+                document.getElementById('shield-icon').classList.remove('active');
+                playSound('shieldBlock');
+                
+                createParticle(
+                    asteroid.x + asteroid.size/2,
+                    asteroid.y + asteroid.size/2,
+                    0, 0,
+                    '#00c9ff',
+                    25
+                );
+            } else {
+                gameState.lives--;
+                updateLivesDisplay();
+                
+                if (asteroid.type === 'ice') {
+                    gameState.specialEffects.slowed = true;
+                    setTimeout(() => {
+                        gameState.specialEffects.slowed = false;
+                    }, 3000);
+                }
+                
+                if (asteroid.type === 'inverse') {
+                    gameState.specialEffects.inverted = true;
+                    setTimeout(() => {
+                        gameState.specialEffects.inverted = false;
+                    }, 5000);
+                }
+                
+                playSound('hit');
+                
+                const ship = document.getElementById('ship');
+                ship.style.filter = 'brightness(2)';
+                setTimeout(() => {
+                    if (gameState.gameActive) ship.style.filter = '';
+                }, 200);
+                
+                if (gameState.lives <= 0) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            asteroid.element.remove();
+            gameState.asteroids.splice(asteroidIndex, 1);
+            
+            createParticle(
+                asteroid.x + asteroid.size/2,
+                asteroid.y + asteroid.size/2,
+                0, 0,
+                asteroid.type === 'fire' ? '#ff3300' : 
+                asteroid.type === 'ice' ? '#66aadd' :
+                asteroid.type === 'gold' ? '#ffcc00' :
+                asteroid.type === 'inverse' ? '#ff00ff' : '#ffffff',
+                20
+            );
+        }
+
+        function handleBulletHit(bullet, bulletIndex, asteroid, asteroidIndex) {
+            console.log("Bullet hit asteroid!");
+            
+            bullet.element.remove();
+            gameState.bullets.splice(bulletIndex, 1);
+            
+            addScore(asteroid.value);
+            
+            asteroid.element.remove();
+            gameState.asteroids.splice(asteroidIndex, 1);
+            
+            createParticle(
+                asteroid.x + asteroid.size/2,
+                asteroid.y + asteroid.size/2,
+                0, 0,
+                asteroid.type === 'gold' ? '#ffcc00' : '#ffffff',
+                20
+            );
+            
+            playSound('explosion');
+        }
+
+        function handleBossHit(bullet, bulletIndex) {
+            bullet.element.remove();
+            gameState.bullets.splice(bulletIndex, 1);
+            
+            gameState.boss.health--;
+            updateBossHealth();
+            
+            createParticle(
+                bullet.x + 2,
+                bullet.y + 7.5,
+                0, 0,
+                '#ff0000',
+                15
+            );
+            
+            playSound('bossHit');
+            
+            if (gameState.boss.health <= 0) {
+                for (let i = 0; i < 20; i++) {
+                    createParticle(
+                        gameState.boss.x + 75,
+                        gameState.boss.y + 37.5,
+                        (Math.random() - 0.5) * 10,
+                        (Math.random() - 0.5) * 10,
+                        '#ff00ff',
+                        30
+                    );
+                }
+                gameState.boss.element.remove();
+                gameState.boss = null;
+                addScore(5000);
+            }
+        }
+
+        function collectPowerup(powerup, index) {
+            console.log("Power-up collected:", powerup.type);
+            
+            const type = powerup.type;
+            
+            if (type === 'life') {
+                gameState.lives++;
+                updateLivesDisplay();
+                playSound('powerupCollect');
+            } else {
+                gameState.powerups[type].active = true;
+                gameState.powerups[type].endTime = Date.now() + CONFIG.POWERUP_DURATION;
+                document.getElementById(`${type}-icon`).classList.add('active');
+                
+                if (type === 'slowmo') {
+                    gameState.specialEffects.slowed = false;
+                }
+                
+                playSound('powerupCollect');
+            }
+            
+            for (let i = 0; i < 10; i++) {
+                createParticle(
+                    powerup.x + 12.5,
+                    powerup.y + 12.5,
+                    (Math.random() - 0.5) * 4,
+                    (Math.random() - 0.5) * 4,
+                    getPowerupColor(type),
+                    25
+                );
+            }
+            
+            powerup.element.remove();
+            gameState.powerupItems.splice(index, 1);
+        }
+
+        // ====================
+        // ASTEROID SPAWNING
+        // ====================
+        function spawnAsteroid() {
+            if (Math.random() > CONFIG.ASTEROID_SPAWN_RATE + (gameState.level * 0.003)) return;
+            
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return;
+            
+            const size = CONFIG.ASTEROID_SIZE.min + Math.random() * (CONFIG.ASTEROID_SIZE.max - CONFIG.ASTEROID_SIZE.min);
+            
+            const types = [
+                { type: 'normal', weight: 0.6 },
+                { type: 'ice', weight: 0.1 },
+                { type: 'fire', weight: 0.1 },
+                { type: 'gold', weight: 0.1 },
+                { type: 'inverse', weight: 0.1 }
+            ];
+            
+            let rand = Math.random();
+            let selectedType = types[0];
+            for (const type of types) {
+                if (rand < type.weight) {
+                    selectedType = type;
+                    break;
+                }
+                rand -= type.weight;
+            }
+            
+            const x = Math.random() * (gameArea.offsetWidth - size);
+            
+            const angle = (Math.random() * 60 - 30) * Math.PI / 180;
+            const speed = CONFIG.ASTEROID_SPEED.min + Math.random() * (CONFIG.ASTEROID_SPEED.max - CONFIG.ASTEROID_SPEED.min);
+            const vx = Math.sin(angle) * speed;
+            const vy = Math.cos(angle) * speed;
+            
+            const asteroid = document.createElement('div');
+            asteroid.className = `asteroid ${selectedType.type}`;
+            asteroid.style.width = `${size}px`;
+            asteroid.style.height = `${size}px`;
+            asteroid.style.left = `${x}px`;
+            asteroid.style.top = `-${size}px`;
+            
+            gameArea.appendChild(asteroid);
+            
+            gameState.asteroids.push({
+                element: asteroid,
+                x: x,
+                y: -size,
+                size: size,
+                type: selectedType.type,
+                vx: vx,
+                vy: vy,
+                value: selectedType.type === 'gold' ? 200 : 
+                       selectedType.type === 'fire' ? 100 :
+                       selectedType.type === 'ice' ? 50 : 10
+            });
+        }
+
+        function updateAsteroids() {
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return;
+            
+            for (let i = gameState.asteroids.length - 1; i >= 0; i--) {
+                const asteroid = gameState.asteroids[i];
+                
+                let speedMultiplier = 1;
+                if (gameState.powerups.slowmo.active) speedMultiplier *= 0.5;
+                
+                asteroid.x += asteroid.vx * speedMultiplier;
+                asteroid.y += asteroid.vy * speedMultiplier;
+                
+                if (asteroid.x <= 0 || asteroid.x >= gameArea.offsetWidth - asteroid.size) {
+                    asteroid.vx *= -0.8;
+                    asteroid.x = Math.max(0, Math.min(gameArea.offsetWidth - asteroid.size, asteroid.x));
+                }
+                
+                asteroid.element.style.left = `${asteroid.x}px`;
+                asteroid.element.style.top = `${asteroid.y}px`;
+                
+                if (asteroid.y > gameArea.offsetHeight + 50 || 
+                    asteroid.x < -50 || 
+                    asteroid.x > gameArea.offsetWidth + 50) {
+                    asteroid.element.remove();
+                    gameState.asteroids.splice(i, 1);
+                }
+            }
+        }
+
+        function updateBullets() {
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return;
+            
+            for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+                const bullet = gameState.bullets[i];
+                bullet.y -= 8;
+                bullet.element.style.top = `${bullet.y}px`;
+                
+                if (bullet.y < -20) {
+                    bullet.element.remove();
+                    gameState.bullets.splice(i, 1);
+                }
+            }
+        }
+
+        function spawnPowerup() {
+            if (Math.random() > CONFIG.POWERUP_CHANCE || gameState.powerupItems.length >= 1) return;
+            
+            const types = [
+                { type: 'shield', chance: 0.3 },
+                { type: 'slowmo', chance: 0.25 },
+                { type: 'multiplier', chance: 0.2 },
+                { type: 'life', chance: 0.15 },
+                { type: 'rapidfire', chance: 0.1 }
+            ];
+            
+            let rand = Math.random();
+            let selectedType = types[0];
+            for (const type of types) {
+                if (rand < type.chance) {
+                    selectedType = type;
+                    break;
+                }
+                rand -= type.chance;
+            }
+            
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return;
+            
+            const x = Math.random() * (gameArea.offsetWidth - 25);
+            
+            createPowerupElement(x, -25, selectedType.type);
+        }
+
+        function createPowerupElement(x, y, type) {
+            const powerup = document.createElement('div');
+            powerup.className = `powerup ${type}`;
+            powerup.style.left = `${x}px`;
+            powerup.style.top = `${y}px`;
+            powerup.style.color = getPowerupColor(type);
+            
+            const icons = {
+                shield: '🛡️',
+                slowmo: '🐌',
+                multiplier: '⭐',
+                life: '❤️',
+                rapidfire: '🔥'
+            };
+            powerup.textContent = icons[type];
+            
+            document.getElementById('game-area').appendChild(powerup);
+            
+            gameState.powerupItems.push({
+                element: powerup,
+                x: x,
+                y: y,
+                type: type
+            });
+        }
+
+        function updatePowerups() {
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return;
+            
+            for (let i = gameState.powerupItems.length - 1; i >= 0; i--) {
+                const powerup = gameState.powerupItems[i];
+                powerup.y += 2;
+                powerup.element.style.top = `${powerup.y}px`;
+                
+                if (powerup.y > gameArea.offsetHeight) {
+                    powerup.element.remove();
+                    gameState.powerupItems.splice(i, 1);
+                }
+            }
+        }
+
+        function updatePowerupTimers() {
+            const now = Date.now();
+            Object.entries(gameState.powerups).forEach(([type, data]) => {
+                if (data.active && now > data.endTime) {
+                    data.active = false;
+                    document.getElementById(`${type}-icon`).classList.remove('active');
+                }
+            });
+        }
+
+        function spawnBoss() {
+            if (gameState.boss || gameState.level < CONFIG.BOSS_LEVEL) return;
+            
+            const boss = document.createElement('div');
+            boss.className = 'boss';
+            boss.style.left = '50%';
+            boss.style.top = '-75px';
+            
+            const healthBar = document.createElement('div');
+            healthBar.className = 'boss-health';
+            const healthFill = document.createElement('div');
+            healthFill.className = 'boss-health-bar';
+            healthFill.style.width = '100%';
+            healthBar.appendChild(healthFill);
+            boss.appendChild(healthBar);
+            
+            document.getElementById('game-area').appendChild(boss);
+            
+            const gameArea = document.getElementById('game-area');
+            gameState.boss = {
+                element: boss,
+                x: gameArea.offsetWidth / 2 - 75,
+                y: -75,
+                health: CONFIG.BOSS_HEALTH,
+                maxHealth: CONFIG.BOSS_HEALTH,
+                direction: 1
+            };
+            
+            setTimeout(() => {
+                if (gameState.boss) {
+                    gameState.boss.y = 30;
+                    boss.style.top = '30px';
+                }
+            }, 100);
+            
+            playSound('bossSpawn');
+        }
+
+        function updateBoss() {
+            if (!gameState.boss) {
+                spawnBoss();
+                return;
+            }
+            
+            const gameArea = document.getElementById('game-area');
+            if (!gameArea) return;
+            
+            gameState.boss.x += gameState.boss.direction * 2;
+            if (gameState.boss.x <= 20 || gameState.boss.x >= gameArea.offsetWidth - 170) {
+                gameState.boss.direction *= -1;
+            }
+            
+            gameState.boss.element.style.left = `${gameState.boss.x}px`;
+        }
+
+        function updateBossHealth() {
+            if (!gameState.boss) return;
+            
+            const healthPercent = (gameState.boss.health / gameState.boss.maxHealth) * 100;
+            const healthBar = gameState.boss.element.querySelector('.boss-health-bar');
+            if (healthBar) {
+                healthBar.style.width = `${healthPercent}%`;
+            }
+        }
+
+        function createParticle(x, y, vx, vy, color, life) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.background = color;
+            particle.style.left = `${x}px`;
+            particle.style.top = `${y}px`;
+            
+            const gameArea = document.getElementById('game-area');
+            if (gameArea) {
+                gameArea.appendChild(particle);
+            }
+            
+            gameState.particles.push({
+                element: particle,
+                x, y, vx, vy, life
+            });
+        }
+
+        function updateParticles() {
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                
+                p.element.style.left = `${p.x}px`;
+                p.element.style.top = `${p.y}px`;
+                p.element.style.opacity = p.life / 30;
+                
+                if (p.life <= 0) {
+                    p.element.remove();
+                    gameState.particles.splice(i, 1);
+                }
+            }
+        }
+
+        function addScore(points) {
+            const multiplier = gameState.powerups.multiplier.active ? 2 : 1;
+            gameState.score += Math.floor(points * multiplier);
+            
+            const newLevel = Math.floor(gameState.score / CONFIG.LEVEL_UP_SCORE) + 1;
+            if (newLevel > gameState.level) {
+                gameState.level = newLevel;
+                playSound('levelUp');
+            }
+        }
+
+        function updateUI() {
+            const scoreElem = document.getElementById('score');
+            const livesElem = document.getElementById('lives');
+            const levelElem = document.getElementById('level');
+            const highScoreElem = document.getElementById('high-score');
+            
+            if (scoreElem) scoreElem.querySelector('.hud-value').textContent = gameState.score;
+            if (livesElem) livesElem.querySelector('.hud-value').textContent = gameState.lives;
+            if (levelElem) levelElem.querySelector('.hud-value').textContent = gameState.level;
+            
+            if (highScoreElem) {
+                const currentHigh = parseInt(highScoreElem.querySelector('.hud-value').textContent || 0);
+                if (gameState.score > currentHigh) {
+                    highScoreElem.querySelector('.hud-value').textContent = gameState.score;
+                }
+            }
+        }
+
+        function updateLivesDisplay() {
+            // Visual update if needed
+        }
+
+        function showVictory() {
+            gameState.gameActive = false;
+            gameState.victory = true;
+            
+            document.getElementById('victory-score').textContent = gameState.score;
+            document.getElementById('victory-screen').style.display = 'flex';
+            
+            playSound('victory');
+        }
+
+        function gameOver() {
+            gameState.gameActive = false;
+            
+            setTimeout(() => {
+                alert(`Game Over!\nScore: ${gameState.score}\nLevel: ${gameState.level}`);
+                showStartScreen();
+            }, 500);
+            
+            playSound('gameOver');
+        }
+
+        function playSound(type) {
+            if (!CONFIG.SOUND_ENABLED) return;
+            
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                let frequency = 440, duration = 0.1;
+                
+                switch(type) {
+                    case 'shoot': frequency = 800; duration = 0.05; break;
+                    case 'hit': frequency = 220; duration = 0.2; break;
+                    case 'explosion': frequency = 110; duration = 0.3; break;
+                    case 'powerupCollect': frequency = 660; duration = 0.15; break;
+                    case 'levelUp': frequency = 880; duration = 0.2; break;
+                    case 'bossSpawn': frequency = 55; duration = 0.5; break;
+                    case 'bossHit': frequency = 330; duration = 0.15; break;
+                    case 'shieldBlock': frequency = 440; duration = 0.2; break;
+                    case 'victory': frequency = 523; duration = 0.3; break;
+                    case 'gameOver': frequency = 220; duration = 0.5; break;
+                    case 'click': frequency = 330; duration = 0.1; break;
+                }
+                
+                oscillator.frequency.value = frequency;
+                oscillator.type = 'sine';
+                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+                oscillator.start();
+                oscillator.stop(audioContext.currentTime + duration);
+            } catch (e) {
+                // Audio not available
+            }
+        }
+
+        function resetGame() {
+            const gameArea = document.getElementById('game-area');
+            if (gameArea) {
+                gameArea.querySelectorAll('.asteroid, .powerup, .particle, .bullet, .boss').forEach(el => el.remove());
+            }
+            
+            gameState = {
+                score: 0,
+                lives: CONFIG.INITIAL_LIVES,
+                level: 1,
+                gameActive: false,
+                paused: false,
+                victory: false,
+                shipX: gameArea ? gameArea.offsetWidth / 2 - 20 : 0,
+                shipY: gameArea ? gameArea.offsetHeight - 90 : 0,
+                shipWidth: 40,
+                shipHeight: 60,
+                powerups: {
+                    shield: { active: false, endTime: 0 },
+                    slowmo: { active: false, endTime: 0 },
+                    multiplier: { active: false, endTime: 0 },
+                    rapidfire: { active: false, endTime: 0 }
+                },
+                asteroids: [],
+                bullets: [],
+                powerupItems: [],
+                particles: [],
+                boss: null,
+                lastShot: 0,
+                keys: {},
+                specialEffects: {
+                    inverted: false,
+                    slowed: false
+                },
+                gameLoopId: null,
+                isMobile: false,
+                currentMusicTrack: 1,
+                musicPlayers: gameState.musicPlayers || [],
+                trackNames: {
+                    1: "Approaching Nirvanna - Mount olympus",
+                    2: "Cartoon, Jéja - On & On"
+                }
+            };
+            
+            updateUI();
+            document.querySelectorAll('.powerup-icon').forEach(icon => icon.classList.remove('active'));
+            
+            const ship = document.getElementById('ship');
+            if (ship) {
+                ship.style.left = `${gameState.shipX}px`;
+                ship.style.filter = '';
+            }
+            
+            hideMusicDisplay();
+        }
+
+        function toggleSound() {
+            CONFIG.SOUND_ENABLED = !CONFIG.SOUND_ENABLED;
+            const btn = document.getElementById('sound-button');
+            if (btn) btn.textContent = CONFIG.SOUND_ENABLED ? '🔊 SOUND ON' : '🔇 SOUND OFF';
+            playSound('click');
         }
 
         function setupEventListeners() {
@@ -706,7 +1804,11 @@
             const victoryContinue = document.getElementById('victory-continue');
             const soundButton = document.getElementById('sound-button');
             const mobileToggle = document.getElementById('mobile-toggle');
+            
+            // Music control buttons
             const musicToggle = document.getElementById('music-toggle');
+            const switchMusicBtn = document.getElementById('switch-music-btn');
+            const switchMusicPauseBtn = document.getElementById('switch-music-pause');
             
             if (startButton) startButton.addEventListener('click', startGame);
             if (pauseButton) pauseButton.addEventListener('click', togglePause);
@@ -716,23 +1818,28 @@
             if (victoryContinue) victoryContinue.addEventListener('click', continueAfterVictory);
             if (soundButton) soundButton.addEventListener('click', toggleSound);
             if (mobileToggle) mobileToggle.addEventListener('click', toggleMobileMode);
+            
+            // Music controls
             if (musicToggle) musicToggle.addEventListener('click', toggleMusic);
+            if (switchMusicBtn) switchMusicBtn.addEventListener('click', switchMusicTrack);
+            if (switchMusicPauseBtn) switchMusicPauseBtn.addEventListener('click', switchMusicTrack);
             
             // Keyboard controls
             document.addEventListener('keydown', handleKeyDown);
             document.addEventListener('keyup', handleKeyUp);
             
-            // Prevent default behaviors
             document.addEventListener('keydown', (e) => {
-                if (['ArrowLeft', 'ArrowRight', ' ', 'p', 'P'].includes(e.key)) {
+                if (['ArrowLeft', 'ArrowRight', ' ', 'p', 'P', 'm', 'M', 'n', 'N'].includes(e.key)) {
                     e.preventDefault();
+                }
+                
+                // N key for switching music
+                if (e.key === 'n' || e.key === 'N') {
+                    switchMusicTrack();
                 }
             });
             
-            // Mobile controls
             setupMobileControls();
-            
-            // Window resize handling
             window.addEventListener('resize', handleResize);
             
             console.log("Event listeners set up");
@@ -771,903 +1878,6 @@
             addMobileListeners(shootBtn, ' ', true);
         }
 
-        // ====================
-        // GAME FLOW - FIXED
-        // ====================
-        function startGame() {
-            console.log("Starting game...");
-            
-            // Hide screens
-            document.getElementById('start-screen').style.display = 'none';
-            document.getElementById('victory-screen').style.display = 'none';
-            document.getElementById('pause-screen').style.display = 'none';
-            
-            // Reset game state
-            resetGame();
-            gameState.gameActive = true;
-            gameState.paused = false;
-            gameState.victory = false;
-            
-            // Clear any existing game loop
-            if (gameState.gameLoopId) {
-                cancelAnimationFrame(gameState.gameLoopId);
-                gameState.gameLoopId = null;
-            }
-            
-            // Start music if enabled
-            if (CONFIG.MUSIC_ENABLED && youtubePlayer) {
-                youtubePlayer.playVideo();
-            }
-            
-            // Start game loop
-            gameLoop();
-            
-            console.log("Game started successfully");
-        }
-
-        function restartGame() {
-            console.log("Restarting game...");
-            document.getElementById('pause-screen').style.display = 'none';
-            startGame();
-        }
-
-        function showStartScreen() {
-            console.log("Showing start screen...");
-            
-            // Stop game loop
-            gameState.gameActive = false;
-            gameState.paused = false;
-            if (gameState.gameLoopId) {
-                cancelAnimationFrame(gameState.gameLoopId);
-                gameState.gameLoopId = null;
-            }
-            
-            // Stop music
-            if (youtubePlayer) {
-                youtubePlayer.pauseVideo();
-            }
-            
-            // Show screens
-            document.getElementById('pause-screen').style.display = 'none';
-            document.getElementById('victory-screen').style.display = 'none';
-            document.getElementById('start-screen').style.display = 'flex';
-            
-            // Reset game
-            resetGame();
-        }
-
-        function continueAfterVictory() {
-            console.log("Continuing after victory...");
-            document.getElementById('victory-screen').style.display = 'none';
-            gameState.level++;
-            gameState.gameActive = true;
-            gameState.victory = false;
-            gameLoop();
-        }
-
-        function togglePause() {
-            if (!gameState.gameActive || gameState.victory) return;
-            
-            gameState.paused = !gameState.paused;
-            const pauseScreen = document.getElementById('pause-screen');
-            
-            if (gameState.paused) {
-                pauseScreen.style.display = 'flex';
-                if (youtubePlayer) youtubePlayer.pauseVideo();
-            } else {
-                pauseScreen.style.display = 'none';
-                if (CONFIG.MUSIC_ENABLED && youtubePlayer) {
-                    youtubePlayer.playVideo();
-                }
-                gameLoop(); // Resume game loop
-            }
-        }
-
-        // ====================
-        // GAME LOOP - FIXED
-        // ====================
-        function gameLoop() {
-            // Stop if game is not active
-            if (!gameState.gameActive || gameState.paused || gameState.victory) {
-                return;
-            }
-            
-            try {
-                // Update game objects
-                updateShip();
-                updateAsteroids();
-                updateBullets();
-                updatePowerups();
-                updateBoss();
-                updateParticles();
-                updatePowerupTimers();
-                
-                // Check collisions
-                checkCollisions();
-                
-                // Spawn objects
-                if (gameState.asteroids.length < CONFIG.MAX_ASTEROIDS) {
-                    spawnAsteroid();
-                }
-                spawnPowerup();
-                
-                // Update UI
-                updateUI();
-                
-                // Check victory condition
-                if (gameState.boss && gameState.boss.health <= 0) {
-                    showVictory();
-                    return;
-                }
-                
-                // Continue game loop
-                gameState.gameLoopId = requestAnimationFrame(gameLoop);
-                
-            } catch (error) {
-                console.error("Error in game loop:", error);
-                // Try to recover by restarting game loop
-                if (gameState.gameActive) {
-                    gameState.gameLoopId = requestAnimationFrame(gameLoop);
-                }
-            }
-        }
-
-        // ====================
-        // GAME OBJECT UPDATES
-        // ====================
-        function updateShip() {
-            const gameArea = document.getElementById('game-area');
-            const shipElement = document.getElementById('ship');
-            
-            if (!gameArea || !shipElement) return;
-            
-            // Calculate movement speed
-            let speed = 6;
-            if (gameState.specialEffects.slowed) speed *= 0.5;
-            
-            // Handle movement
-            if (gameState.keys.ArrowLeft) {
-                gameState.shipX -= gameState.specialEffects.inverted ? -speed : speed;
-            }
-            if (gameState.keys.ArrowRight) {
-                gameState.shipX -= gameState.specialEffects.inverted ? speed : -speed;
-            }
-            
-            // Keep ship in bounds
-            gameState.shipX = Math.max(10, Math.min(gameArea.offsetWidth - 50, gameState.shipX));
-            
-            // Update ship position
-            shipElement.style.left = `${gameState.shipX}px`;
-            
-            // Handle shooting
-            if (gameState.keys[' ']) {
-                shoot();
-            }
-        }
-
-        function shoot() {
-            const now = Date.now();
-            const cooldown = gameState.powerups.rapidfire.active ? CONFIG.SHOT_COOLDOWN / 2 : CONFIG.SHOT_COOLDOWN;
-            
-            if (now - gameState.lastShot < cooldown) return;
-            
-            gameState.lastShot = now;
-            
-            const gameArea = document.getElementById('game-area');
-            if (!gameArea) return;
-            
-            // Create bullet
-            const bullet = document.createElement('div');
-            bullet.className = 'bullet';
-            bullet.style.left = `${gameState.shipX + 18}px`;
-            bullet.style.top = `${gameArea.offsetHeight - 70}px`;
-            
-            gameArea.appendChild(bullet);
-            
-            gameState.bullets.push({
-                element: bullet,
-                x: gameState.shipX + 18,
-                y: gameArea.offsetHeight - 70
-            });
-            
-            playSound('shoot');
-        }
-
-        function spawnAsteroid() {
-            if (Math.random() > CONFIG.ASTEROID_SPAWN_RATE + (gameState.level * 0.003)) return;
-            
-            const gameArea = document.getElementById('game-area');
-            if (!gameArea) return;
-            
-            const size = CONFIG.ASTEROID_SIZE.min + Math.random() * (CONFIG.ASTEROID_SIZE.max - CONFIG.ASTEROID_SIZE.min);
-            
-            // Choose asteroid type
-            const types = [
-                { type: 'normal', weight: 0.6 },
-                { type: 'ice', weight: 0.1 },
-                { type: 'fire', weight: 0.1 },
-                { type: 'gold', weight: 0.1 },
-                { type: 'inverse', weight: 0.1 }
-            ];
-            
-            let rand = Math.random();
-            let selectedType = types[0];
-            for (const type of types) {
-                if (rand < type.weight) {
-                    selectedType = type;
-                    break;
-                }
-                rand -= type.weight;
-            }
-            
-            // Random starting position
-            const x = Math.random() * (gameArea.offsetWidth - size);
-            
-            // Random diagonal movement
-            const angle = (Math.random() * 60 - 30) * Math.PI / 180;
-            const speed = CONFIG.ASTEROID_SPEED.min + Math.random() * (CONFIG.ASTEROID_SPEED.max - CONFIG.ASTEROID_SPEED.min);
-            const vx = Math.sin(angle) * speed;
-            const vy = Math.cos(angle) * speed;
-            
-            // Create asteroid
-            const asteroid = document.createElement('div');
-            asteroid.className = `asteroid ${selectedType.type}`;
-            asteroid.style.width = `${size}px`;
-            asteroid.style.height = `${size}px`;
-            asteroid.style.left = `${x}px`;
-            asteroid.style.top = `-${size}px`;
-            
-            gameArea.appendChild(asteroid);
-            
-            gameState.asteroids.push({
-                element: asteroid,
-                x: x,
-                y: -size,
-                size: size,
-                type: selectedType.type,
-                vx: vx,
-                vy: vy,
-                value: selectedType.type === 'gold' ? 200 : 
-                       selectedType.type === 'fire' ? 100 :
-                       selectedType.type === 'ice' ? 50 : 10
-            });
-        }
-
-        function updateAsteroids() {
-            const gameArea = document.getElementById('game-area');
-            if (!gameArea) return;
-            
-            for (let i = gameState.asteroids.length - 1; i >= 0; i--) {
-                const asteroid = gameState.asteroids[i];
-                
-                // Apply slowmo effect
-                let speedMultiplier = 1;
-                if (gameState.powerups.slowmo.active) speedMultiplier *= 0.5;
-                
-                // Update position
-                asteroid.x += asteroid.vx * speedMultiplier;
-                asteroid.y += asteroid.vy * speedMultiplier;
-                
-                // Bounce off walls
-                if (asteroid.x <= 0 || asteroid.x >= gameArea.offsetWidth - asteroid.size) {
-                    asteroid.vx *= -0.8;
-                    asteroid.x = Math.max(0, Math.min(gameArea.offsetWidth - asteroid.size, asteroid.x));
-                }
-                
-                // Update element position
-                asteroid.element.style.left = `${asteroid.x}px`;
-                asteroid.element.style.top = `${asteroid.y}px`;
-                
-                // Remove if off screen
-                if (asteroid.y > gameArea.offsetHeight + 50 || 
-                    asteroid.x < -50 || 
-                    asteroid.x > gameArea.offsetWidth + 50) {
-                    asteroid.element.remove();
-                    gameState.asteroids.splice(i, 1);
-                }
-            }
-        }
-
-        function updateBullets() {
-            const gameArea = document.getElementById('game-area');
-            if (!gameArea) return;
-            
-            for (let i = gameState.bullets.length - 1; i >= 0; i--) {
-                const bullet = gameState.bullets[i];
-                bullet.y -= 8;
-                bullet.element.style.top = `${bullet.y}px`;
-                
-                if (bullet.y < -20) {
-                    bullet.element.remove();
-                    gameState.bullets.splice(i, 1);
-                }
-            }
-        }
-
-        // ====================
-        // COLLISION DETECTION
-        // ====================
-        function checkCollisions() {
-            // Check bullet-asteroid collisions
-            for (let i = gameState.bullets.length - 1; i >= 0; i--) {
-                const bullet = gameState.bullets[i];
-                
-                for (let j = gameState.asteroids.length - 1; j >= 0; j--) {
-                    const asteroid = gameState.asteroids[j];
-                    
-                    // Simple circle collision
-                    const dx = (bullet.x + 2) - (asteroid.x + asteroid.size/2);
-                    const dy = (bullet.y + 7.5) - (asteroid.y + asteroid.size/2);
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (distance < asteroid.size/2) {
-                        // Bullet hits asteroid
-                        handleBulletHit(bullet, i, asteroid, j);
-                        break;
-                    }
-                }
-                
-                // Check bullet-boss collisions
-                if (gameState.boss) {
-                    const dx = (bullet.x + 2) - (gameState.boss.x + 75);
-                    const dy = (bullet.y + 7.5) - (gameState.boss.y + 37.5);
-                    const distance = Math.sqrt(dx * dx + dy * dy);
-                    
-                    if (distance < 50) {
-                        handleBossHit(bullet, i);
-                        break;
-                    }
-                }
-            }
-            
-            // Check ship collisions
-            const shipX = gameState.shipX + 20;
-            const shipY = document.getElementById('game-area').offsetHeight - 40;
-            const shipRadius = 15;
-            
-            for (let i = gameState.asteroids.length - 1; i >= 0; i--) {
-                const asteroid = gameState.asteroids[i];
-                
-                const dx = shipX - (asteroid.x + asteroid.size/2);
-                const dy = shipY - (asteroid.y + asteroid.size/2);
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                
-                if (distance < shipRadius + asteroid.size/2) {
-                    handleAsteroidCollision(asteroid, i);
-                    break;
-                }
-            }
-            
-            // Check power-up collisions
-            for (let i = gameState.powerupItems.length - 1; i >= 0; i--) {
-                const powerup = gameState.powerupItems[i];
-                
-                const dx = shipX - (powerup.x + 12.5);
-                const dy = shipY - (powerup.y + 12.5);
-                const distance = Math.sqrt(dx * dx + dy * dy);
-                
-                if (distance < shipRadius + 12.5) {
-                    collectPowerup(powerup, i);
-                }
-            }
-        }
-
-        function handleAsteroidCollision(asteroid, asteroidIndex) {
-            if (gameState.powerups.shield.active) {
-                // Shield protects
-                addScore(asteroid.value * 2);
-                gameState.powerups.shield.active = false;
-                document.getElementById('shield-icon').classList.remove('active');
-                playSound('shieldBlock');
-            } else {
-                // Take damage
-                gameState.lives--;
-                updateLivesDisplay();
-                
-                // Apply special effects
-                if (asteroid.type === 'ice') {
-                    gameState.specialEffects.slowed = true;
-                    setTimeout(() => {
-                        gameState.specialEffects.slowed = false;
-                    }, 3000);
-                }
-                
-                if (asteroid.type === 'inverse') {
-                    gameState.specialEffects.inverted = true;
-                    setTimeout(() => {
-                        gameState.specialEffects.inverted = false;
-                    }, 5000);
-                }
-                
-                playSound('hit');
-                
-                // Flash ship
-                const ship = document.getElementById('ship');
-                ship.style.filter = 'brightness(2)';
-                setTimeout(() => {
-                    if (gameState.gameActive) ship.style.filter = '';
-                }, 200);
-                
-                // Check game over
-                if (gameState.lives <= 0) {
-                    gameOver();
-                    return;
-                }
-            }
-            
-            // Remove asteroid
-            asteroid.element.remove();
-            gameState.asteroids.splice(asteroidIndex, 1);
-            
-            // Create explosion
-            createParticle(
-                asteroid.x + asteroid.size/2,
-                asteroid.y + asteroid.size/2,
-                0, 0,
-                asteroid.type === 'fire' ? '#ff3300' : '#ffffff',
-                20
-            );
-        }
-
-        function handleBulletHit(bullet, bulletIndex, asteroid, asteroidIndex) {
-            // Remove bullet
-            bullet.element.remove();
-            gameState.bullets.splice(bulletIndex, 1);
-            
-            // Add score
-            addScore(asteroid.value);
-            
-            // Remove asteroid
-            asteroid.element.remove();
-            gameState.asteroids.splice(asteroidIndex, 1);
-            
-            // Create explosion
-            createParticle(
-                asteroid.x + asteroid.size/2,
-                asteroid.y + asteroid.size/2,
-                0, 0,
-                asteroid.type === 'gold' ? '#ffcc00' : '#ffffff',
-                20
-            );
-            
-            playSound('explosion');
-        }
-
-        function handleBossHit(bullet, bulletIndex) {
-            bullet.element.remove();
-            gameState.bullets.splice(bulletIndex, 1);
-            
-            gameState.boss.health--;
-            updateBossHealth();
-            
-            playSound('bossHit');
-            
-            if (gameState.boss.health <= 0) {
-                // Boss defeated
-                createParticle(
-                    gameState.boss.x + 75,
-                    gameState.boss.y + 37.5,
-                    0, 0,
-                    '#ff00ff',
-                    30
-                );
-                gameState.boss.element.remove();
-                gameState.boss = null;
-                addScore(5000);
-            }
-        }
-
-        // ====================
-        // POWER-UP SYSTEM
-        // ====================
-        function spawnPowerup() {
-            if (Math.random() > CONFIG.POWERUP_CHANCE || gameState.powerupItems.length >= 1) return;
-            
-            const types = [
-                { type: 'shield', chance: 0.3 },
-                { type: 'slowmo', chance: 0.25 },
-                { type: 'multiplier', chance: 0.2 },
-                { type: 'life', chance: 0.15 },
-                { type: 'rapidfire', chance: 0.1 }
-            ];
-            
-            let rand = Math.random();
-            let selectedType = types[0];
-            for (const type of types) {
-                if (rand < type.chance) {
-                    selectedType = type;
-                    break;
-                }
-                rand -= type.chance;
-            }
-            
-            const gameArea = document.getElementById('game-area');
-            if (!gameArea) return;
-            
-            const x = Math.random() * (gameArea.offsetWidth - 25);
-            
-            createPowerupElement(x, -25, selectedType.type);
-        }
-
-        function createPowerupElement(x, y, type) {
-            const powerup = document.createElement('div');
-            powerup.className = `powerup ${type}`;
-            powerup.style.left = `${x}px`;
-            powerup.style.top = `${y}px`;
-            powerup.style.color = getPowerupColor(type);
-            
-            // Set icon
-            const icons = {
-                shield: '🛡️',
-                slowmo: '🐌',
-                multiplier: '⭐',
-                life: '❤️',
-                rapidfire: '🔥'
-            };
-            powerup.textContent = icons[type];
-            
-            document.getElementById('game-area').appendChild(powerup);
-            
-            gameState.powerupItems.push({
-                element: powerup,
-                x: x,
-                y: y,
-                type: type
-            });
-        }
-
-        function updatePowerups() {
-            const gameArea = document.getElementById('game-area');
-            if (!gameArea) return;
-            
-            for (let i = gameState.powerupItems.length - 1; i >= 0; i--) {
-                const powerup = gameState.powerupItems[i];
-                powerup.y += 2;
-                powerup.element.style.top = `${powerup.y}px`;
-                
-                if (powerup.y > gameArea.offsetHeight) {
-                    powerup.element.remove();
-                    gameState.powerupItems.splice(i, 1);
-                }
-            }
-        }
-
-        function collectPowerup(powerup, index) {
-            const type = powerup.type;
-            
-            if (type === 'life') {
-                gameState.lives++;
-                updateLivesDisplay();
-            } else {
-                gameState.powerups[type].active = true;
-                gameState.powerups[type].endTime = Date.now() + CONFIG.POWERUP_DURATION;
-                document.getElementById(`${type}-icon`).classList.add('active');
-                
-                if (type === 'slowmo') {
-                    gameState.specialEffects.slowed = false;
-                }
-            }
-            
-            // Visual feedback
-            createParticle(
-                powerup.x + 12.5,
-                powerup.y + 12.5,
-                0, 0,
-                getPowerupColor(type),
-                25
-            );
-            
-            powerup.element.remove();
-            gameState.powerupItems.splice(index, 1);
-            
-            playSound('powerupCollect');
-        }
-
-        function updatePowerupTimers() {
-            const now = Date.now();
-            Object.entries(gameState.powerups).forEach(([type, data]) => {
-                if (data.active && now > data.endTime) {
-                    data.active = false;
-                    document.getElementById(`${type}-icon`).classList.remove('active');
-                }
-            });
-        }
-
-        // ====================
-        // BOSS SYSTEM
-        // ====================
-        function spawnBoss() {
-            if (gameState.boss || gameState.level < CONFIG.BOSS_LEVEL) return;
-            
-            const boss = document.createElement('div');
-            boss.className = 'boss';
-            boss.style.left = '50%';
-            boss.style.top = '-75px';
-            
-            const healthBar = document.createElement('div');
-            healthBar.className = 'boss-health';
-            const healthFill = document.createElement('div');
-            healthFill.className = 'boss-health-bar';
-            healthFill.style.width = '100%';
-            healthBar.appendChild(healthFill);
-            boss.appendChild(healthBar);
-            
-            document.getElementById('game-area').appendChild(boss);
-            
-            const gameArea = document.getElementById('game-area');
-            gameState.boss = {
-                element: boss,
-                x: gameArea.offsetWidth / 2 - 75,
-                y: -75,
-                health: CONFIG.BOSS_HEALTH,
-                maxHealth: CONFIG.BOSS_HEALTH,
-                direction: 1
-            };
-            
-            // Animate entrance
-            setTimeout(() => {
-                if (gameState.boss) {
-                    gameState.boss.y = 30;
-                    boss.style.top = '30px';
-                }
-            }, 100);
-            
-            playSound('bossSpawn');
-        }
-
-        function updateBoss() {
-            if (!gameState.boss) {
-                spawnBoss();
-                return;
-            }
-            
-            const gameArea = document.getElementById('game-area');
-            if (!gameArea) return;
-            
-            // Move boss
-            gameState.boss.x += gameState.boss.direction * 2;
-            if (gameState.boss.x <= 20 || gameState.boss.x >= gameArea.offsetWidth - 170) {
-                gameState.boss.direction *= -1;
-            }
-            
-            gameState.boss.element.style.left = `${gameState.boss.x}px`;
-        }
-
-        function updateBossHealth() {
-            if (!gameState.boss) return;
-            
-            const healthPercent = (gameState.boss.health / gameState.boss.maxHealth) * 100;
-            const healthBar = gameState.boss.element.querySelector('.boss-health-bar');
-            if (healthBar) {
-                healthBar.style.width = `${healthPercent}%`;
-            }
-        }
-
-        // ====================
-        // VISUAL EFFECTS
-        // ====================
-        function createParticle(x, y, vx, vy, color, life) {
-            const particle = document.createElement('div');
-            particle.className = 'particle';
-            particle.style.background = color;
-            particle.style.left = `${x}px`;
-            particle.style.top = `${y}px`;
-            
-            const gameArea = document.getElementById('game-area');
-            if (gameArea) {
-                gameArea.appendChild(particle);
-            }
-            
-            gameState.particles.push({
-                element: particle,
-                x, y, vx, vy, life
-            });
-        }
-
-        function updateParticles() {
-            for (let i = gameState.particles.length - 1; i >= 0; i--) {
-                const p = gameState.particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life--;
-                
-                p.element.style.left = `${p.x}px`;
-                p.element.style.top = `${p.y}px`;
-                p.element.style.opacity = p.life / 30;
-                
-                if (p.life <= 0) {
-                    p.element.remove();
-                    gameState.particles.splice(i, 1);
-                }
-            }
-        }
-
-        // ====================
-        // SCORE & UI
-        // ====================
-        function addScore(points) {
-            const multiplier = gameState.powerups.multiplier.active ? 2 : 1;
-            gameState.score += Math.floor(points * multiplier);
-            
-            // Check level up
-            const newLevel = Math.floor(gameState.score / CONFIG.LEVEL_UP_SCORE) + 1;
-            if (newLevel > gameState.level) {
-                gameState.level = newLevel;
-                playSound('levelUp');
-            }
-        }
-
-        function updateUI() {
-            const scoreElem = document.getElementById('score');
-            const livesElem = document.getElementById('lives');
-            const levelElem = document.getElementById('level');
-            const highScoreElem = document.getElementById('high-score');
-            
-            if (scoreElem) scoreElem.querySelector('.hud-value').textContent = gameState.score;
-            if (livesElem) livesElem.querySelector('.hud-value').textContent = gameState.lives;
-            if (levelElem) levelElem.querySelector('.hud-value').textContent = gameState.level;
-            
-            // Update high score
-            if (highScoreElem) {
-                const currentHigh = parseInt(highScoreElem.querySelector('.hud-value').textContent || 0);
-                if (gameState.score > currentHigh) {
-                    highScoreElem.querySelector('.hud-value').textContent = gameState.score;
-                }
-            }
-        }
-
-        function updateLivesDisplay() {
-            // Visual update for lives
-        }
-
-        // ====================
-        // GAME STATES
-        // ====================
-        function showVictory() {
-            gameState.gameActive = false;
-            gameState.victory = true;
-            
-            document.getElementById('victory-score').textContent = gameState.score;
-            document.getElementById('victory-screen').style.display = 'flex';
-            
-            playSound('victory');
-        }
-
-        function gameOver() {
-            gameState.gameActive = false;
-            
-            setTimeout(() => {
-                alert(`Game Over!\nScore: ${gameState.score}\nLevel: ${gameState.level}`);
-                showStartScreen();
-            }, 500);
-            
-            playSound('gameOver');
-        }
-
-        // ====================
-        // AUDIO SYSTEM
-        // ====================
-        function playSound(type) {
-            if (!CONFIG.SOUND_ENABLED) return;
-            
-            try {
-                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                let frequency = 440, duration = 0.1;
-                
-                switch(type) {
-                    case 'shoot': frequency = 800; duration = 0.05; break;
-                    case 'hit': frequency = 220; duration = 0.2; break;
-                    case 'explosion': frequency = 110; duration = 0.3; break;
-                    case 'powerupCollect': frequency = 660; duration = 0.15; break;
-                    case 'levelUp': frequency = 880; duration = 0.2; break;
-                    case 'bossSpawn': frequency = 55; duration = 0.5; break;
-                    case 'bossHit': frequency = 330; duration = 0.15; break;
-                    case 'shieldBlock': frequency = 440; duration = 0.2; break;
-                    case 'victory': frequency = 523; duration = 0.3; break;
-                    case 'gameOver': frequency = 220; duration = 0.5; break;
-                }
-                
-                oscillator.frequency.value = frequency;
-                oscillator.type = 'sine';
-                gainNode.gain.setValueAtTime(0.1, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
-                oscillator.start();
-                oscillator.stop(audioContext.currentTime + duration);
-            } catch (e) {
-                // Audio not available
-            }
-        }
-
-        // ====================
-        // UTILITY FUNCTIONS
-        // ====================
-        function resetGame() {
-            // Clear game objects
-            const gameArea = document.getElementById('game-area');
-            if (gameArea) {
-                gameArea.querySelectorAll('.asteroid, .powerup, .particle, .bullet, .boss').forEach(el => el.remove());
-            }
-            
-            // Reset game state
-            gameState = {
-                score: 0,
-                lives: CONFIG.INITIAL_LIVES,
-                level: 1,
-                gameActive: false,
-                paused: false,
-                victory: false,
-                shipX: gameArea ? gameArea.offsetWidth / 2 - 20 : 0,
-                powerups: {
-                    shield: { active: false, endTime: 0 },
-                    slowmo: { active: false, endTime: 0 },
-                    multiplier: { active: false, endTime: 0 },
-                    rapidfire: { active: false, endTime: 0 }
-                },
-                asteroids: [],
-                bullets: [],
-                powerupItems: [],
-                particles: [],
-                boss: null,
-                lastShot: 0,
-                keys: {},
-                specialEffects: {
-                    inverted: false,
-                    slowed: false
-                },
-                gameLoopId: null,
-                isMobile: false
-            };
-            
-            // Reset UI
-            updateUI();
-            document.querySelectorAll('.powerup-icon').forEach(icon => icon.classList.remove('active'));
-            
-            // Reset ship
-            const ship = document.getElementById('ship');
-            if (ship) {
-                ship.style.left = `${gameState.shipX}px`;
-                ship.style.filter = '';
-            }
-        }
-
-        function toggleSound() {
-            CONFIG.SOUND_ENABLED = !CONFIG.SOUND_ENABLED;
-            const btn = document.getElementById('sound-button');
-            if (btn) btn.textContent = CONFIG.SOUND_ENABLED ? '🔊 SOUND ON' : '🔇 SOUND OFF';
-            playSound('click');
-        }
-
-        function toggleMusic() {
-            CONFIG.MUSIC_ENABLED = !CONFIG.MUSIC_ENABLED;
-            const btn = document.getElementById('music-toggle');
-            
-            if (!youtubePlayer) return;
-            
-            if (CONFIG.MUSIC_ENABLED) {
-                youtubePlayer.playVideo();
-                if (btn) btn.textContent = '🎵';
-            } else {
-                youtubePlayer.pauseVideo();
-                if (btn) btn.textContent = '🔇';
-            }
-        }
-
-        function toggleMobileMode() {
-            const mobileControls = document.getElementById('mobile-controls');
-            if (!mobileControls) return;
-            
-            const isMobile = mobileControls.style.display === 'flex';
-            mobileControls.style.display = isMobile ? 'none' : 'flex';
-            gameState.isMobile = !isMobile;
-            playSound('click');
-        }
-
         function handleKeyDown(e) {
             gameState.keys[e.key] = true;
             
@@ -1681,7 +1891,6 @@
 
         function handleResize() {
             if (gameState.gameActive && !gameState.paused) {
-                // Adjust ship position
                 const gameArea = document.getElementById('game-area');
                 if (gameArea) {
                     gameState.shipX = Math.max(10, Math.min(gameArea.offsetWidth - 50, gameState.shipX));
@@ -1700,6 +1909,16 @@
                 case 'rapidfire': return '#ff0000';
                 default: return '#ffffff';
             }
+        }
+
+        function toggleMobileMode() {
+            const mobileControls = document.getElementById('mobile-controls');
+            if (!mobileControls) return;
+            
+            const isMobile = mobileControls.style.display === 'flex';
+            mobileControls.style.display = isMobile ? 'none' : 'flex';
+            gameState.isMobile = !isMobile;
+            playSound('click');
         }
 
         // ====================
