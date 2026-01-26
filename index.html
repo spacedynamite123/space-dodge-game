@@ -1,14 +1,21 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Space Dodge v1.0</title>
+    <title>Space Dodge v2.0</title>
     <style>
         body {
             margin: 0;
-            background: black;
+            background: linear-gradient(to bottom, #000000, #001122);
             color: white;
-            font-family: Arial, sans-serif;
+            font-family: 'Arial', sans-serif;
             text-align: center;
+            min-height: 100vh;
+        }
+        
+        .header {
+            padding: 20px;
+            background: rgba(0, 0, 50, 0.7);
+            border-bottom: 2px solid #00aaff;
         }
         
         #game {
@@ -17,8 +24,10 @@
             background: #000033;
             margin: 20px auto;
             position: relative;
-            border: 2px solid white;
+            border: 3px solid #00aaff;
+            border-radius: 10px;
             overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 170, 255, 0.3);
         }
         
         #ship {
@@ -29,6 +38,8 @@
             left: 380px;
             background: linear-gradient(to bottom, #4444ff, #000088);
             border-radius: 20px 20px 5px 5px;
+            transition: left 0.1s ease-out;
+            z-index: 10;
         }
         
         #ship::after {
@@ -46,11 +57,50 @@
             position: absolute;
             border-radius: 50%;
             background: radial-gradient(circle at 30% 30%, #888888, #333333);
+            box-shadow: inset -5px -5px 10px rgba(0, 0, 0, 0.5);
+            transition: top 0.05s linear;
         }
         
-        #score {
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: yellow;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        #hud {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 30px;
+            font-size: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            margin: 0 auto;
+            width: 740px;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        #lives {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .heart {
+            color: #ff4444;
             font-size: 24px;
-            margin: 10px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        #level {
+            color: #00ffaa;
         }
         
         #game-over {
@@ -59,112 +109,309 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            background: rgba(0, 0, 0, 0.8);
-            padding: 20px;
-            border: 2px solid white;
-            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.9);
+            padding: 30px;
+            border: 3px solid #ff4444;
+            border-radius: 15px;
+            z-index: 100;
+            width: 400px;
+            text-align: center;
+        }
+        
+        #start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 50, 0.95);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 50;
         }
         
         button {
-            background: #4444ff;
+            background: linear-gradient(to bottom, #4444ff, #000088);
             color: white;
             border: none;
-            padding: 10px 20px;
-            font-size: 16px;
+            padding: 12px 25px;
+            font-size: 18px;
             cursor: pointer;
-            border-radius: 5px;
-            margin-top: 10px;
+            border-radius: 8px;
+            margin: 10px;
+            transition: all 0.2s;
+            border: 2px solid #00aaff;
         }
         
         button:hover {
-            background: #6666ff;
+            background: linear-gradient(to bottom, #6666ff, #2222aa);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 170, 255, 0.4);
+        }
+        
+        h1 {
+            color: #00aaff;
+            text-shadow: 0 0 10px rgba(0, 170, 255, 0.7);
+            margin-bottom: 10px;
+        }
+        
+        .instructions {
+            background: rgba(0, 20, 40, 0.8);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px;
+            max-width: 600px;
+        }
+        
+        .explosion {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background: radial-gradient(circle, #ff9900, #ff4400);
+            border-radius: 50%;
+            animation: explode 0.5s forwards;
+            pointer-events: none;
+            z-index: 9;
+        }
+        
+        @keyframes explode {
+            0% { transform: scale(0); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
         }
     </style>
 </head>
 <body>
-    <h1>🚀 Space Dodge v1.0</h1>
-    <div id="score">Score: <span id="score-value">0</span></div>
+    <div class="header">
+        <h1>🚀 Space Dodge v2.0</h1>
+    </div>
+    
+    <div id="hud">
+        <div id="lives">
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+        </div>
+        <div>Score: <span id="score-value">0</span></div>
+        <div>Level: <span id="level">1</span></div>
+        <div>Speed: <span id="speed">Normal</span></div>
+    </div>
+    
     <div id="game">
+        <div id="start-screen">
+            <h2>SPACE DODGE</h2>
+            <div class="instructions">
+                <p>🛡️ <strong>You have 3 lives!</strong></p>
+                <p>← → Use arrow keys to dodge asteroids</p>
+                <p>🌠 Asteroids get faster every 1000 points</p>
+                <p>💥 Avoid collisions to survive!</p>
+            </div>
+            <button onclick="startGame()">START GAME</button>
+            <p style="margin-top: 20px; color: #aaa;">v2.0 - Lives System • Increasing Difficulty</p>
+        </div>
+        
         <div id="ship"></div>
         <div id="game-over">
-            <h2>Game Over!</h2>
-            <p>Final Score: <span id="final-score">0</span></p>
-            <button onclick="restartGame()">Play Again</button>
+            <h2 style="color: #ff4444;">🚨 GAME OVER 🚨</h2>
+            <p>Final Score: <span id="final-score" style="color: #00ffaa; font-size: 24px;">0</span></p>
+            <p>Level Reached: <span id="final-level">1</span></p>
+            <button onclick="restartGame()">PLAY AGAIN</button>
+            <button onclick="showStartScreen()">MAIN MENU</button>
         </div>
     </div>
-    <p>Use ← → arrow keys to dodge asteroids!</p>
+    
+    <div style="margin-top: 20px;">
+        <button onclick="toggleSound()">🔊 Toggle Sound</button>
+        <button onclick="resetGame()">🔄 Reset Game</button>
+    </div>
     
     <script>
-        // Game variables
-        let score = 0;
-        let gameActive = true;
-        let shipX = 380;
-        const shipSpeed = 10;
-        const gameWidth = 800;
-        const shipWidth = 40;
-        let asteroids = [];
-        let gameLoopId;
-        
-        // DOM elements
-        const shipElement = document.getElementById('ship');
-        const scoreElement = document.getElementById('score-value');
-        const gameOverElement = document.getElementById('game-over');
-        const finalScoreElement = document.getElementById('final-score');
-        const gameElement = document.getElementById('game');
-        
-        // Initialize game
+        // ====================
+        // GAME CONFIGURATION
+        // ====================
+        const config = {
+            initialLives: 3,
+            levelUpScore: 1000,
+            baseAsteroidSpeed: 2,
+            maxAsteroidSpeed: 8,
+            asteroidSpawnRate: 0.1,
+            soundEnabled: true
+        };
+
+        // ====================
+        // GAME STATE
+        // ====================
+        let gameState = {
+            score: 0,
+            lives: config.initialLives,
+            level: 1,
+            gameActive: false,
+            shipX: 380,
+            asteroids: [],
+            particles: [],
+            gameLoopId: null,
+            asteroidSpeed: config.baseAsteroidSpeed,
+            keysPressed: {}
+        };
+
+        // ====================
+        // DOM ELEMENTS
+        // ====================
+        const elements = {
+            ship: document.getElementById('ship'),
+            score: document.getElementById('score-value'),
+            lives: document.getElementById('lives'),
+            level: document.getElementById('level'),
+            speed: document.getElementById('speed'),
+            gameOver: document.getElementById('game-over'),
+            finalScore: document.getElementById('final-score'),
+            finalLevel: document.getElementById('final-level'),
+            startScreen: document.getElementById('start-screen'),
+            game: document.getElementById('game')
+        };
+
+        // ====================
+        // AUDIO SETUP
+        // ====================
+        const audio = {
+            move: new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'), // Beep sound
+            explosion: new Audio('data:audio/wav;base64,UklGRqYAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ'), // Explosion sound
+            hit: new Audio('data:audio/wav;base64,UklGRpAAAABXQVZFZm10IBIAAAABAAEAQB8AAEAfAAABAAgAZGF0YQ') // Hit sound
+        };
+
+        // Generate simple beep sounds (base64 encoded)
+        function generateBeepSound() {
+            const sampleRate = 44100;
+            const duration = 0.1;
+            const frequency = 800;
+            
+            const context = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = context.createOscillator();
+            const gainNode = context.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(context.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, context.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + duration);
+            
+            oscillator.start(context.currentTime);
+            oscillator.stop(context.currentTime + duration);
+        }
+
+        // ====================
+        // GAME INITIALIZATION
+        // ====================
         function init() {
             // Keyboard controls
             document.addEventListener('keydown', (event) => {
-                if (!gameActive) return;
+                if (!gameState.gameActive) return;
                 
-                if (event.key === 'ArrowLeft' && shipX > 0) {
-                    shipX -= shipSpeed;
-                } else if (event.key === 'ArrowRight' && shipX < gameWidth - shipWidth) {
-                    shipX += shipSpeed;
+                gameState.keysPressed[event.key] = true;
+                
+                if (config.soundEnabled && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+                    generateBeepSound();
                 }
-                updateShipPosition();
             });
             
-            // Start game loop
+            document.addEventListener('keyup', (event) => {
+                gameState.keysPressed[event.key] = false;
+            });
+            
+            // Prevent arrow key scrolling
+            window.addEventListener('keydown', (e) => {
+                if(['ArrowLeft','ArrowRight'].includes(e.key)) {
+                    e.preventDefault();
+                }
+            });
+            
+            updateLivesDisplay();
+        }
+
+        // ====================
+        // GAME FUNCTIONS
+        // ====================
+        function startGame() {
+            resetGame();
+            elements.startScreen.style.display = 'none';
+            gameState.gameActive = true;
             gameLoopId = setInterval(gameLoop, 50);
         }
-        
-        function updateShipPosition() {
-            shipElement.style.left = shipX + 'px';
-        }
-        
+
         function gameLoop() {
-            if (!gameActive) return;
+            if (!gameState.gameActive) return;
             
-            // Increase score
-            score++;
-            scoreElement.textContent = score;
+            // Update score
+            gameState.score += gameState.level; // Higher levels give more points
+            elements.score.textContent = gameState.score;
             
-            // Randomly create new asteroids
-            if (Math.random() < 0.1) {
+            // Check level up
+            checkLevelUp();
+            
+            // Handle ship movement
+            handleShipMovement();
+            
+            // Spawn asteroids
+            if (Math.random() < config.asteroidSpawnRate * gameState.level) {
                 createAsteroid();
             }
             
-            // Move all asteroids
-            moveAsteroids();
+            // Update game objects
+            updateAsteroids();
+            updateParticles();
             
             // Check collisions
             checkCollisions();
         }
-        
+
+        function handleShipMovement() {
+            const shipSpeed = 10;
+            
+            if (gameState.keysPressed['ArrowLeft'] && gameState.shipX > 0) {
+                gameState.shipX -= shipSpeed;
+            }
+            if (gameState.keysPressed['ArrowRight'] && gameState.shipX < 760) {
+                gameState.shipX += shipSpeed;
+            }
+            
+            elements.ship.style.left = gameState.shipX + 'px';
+            
+            // Create engine particles
+            if (Math.random() < 0.3) {
+                createParticle(
+                    gameState.shipX + 20,
+                    550,
+                    Math.random() * 4 - 2,
+                    5,
+                    '#ff9900',
+                    20
+                );
+            }
+        }
+
         function createAsteroid() {
             const size = Math.random() * 30 + 20;
             const asteroid = document.createElement('div');
             asteroid.className = 'asteroid';
+            
+            // Random asteroid color
+            const colors = ['#888888', '#666666', '#555555', '#777777'];
+            asteroid.style.background = `radial-gradient(circle at 30% 30%, ${colors[Math.floor(Math.random() * colors.length)]}, #333333)`;
+            
             asteroid.style.width = size + 'px';
             asteroid.style.height = size + 'px';
-            asteroid.style.left = Math.random() * (gameWidth - size) + 'px';
+            asteroid.style.left = Math.random() * (800 - size) + 'px';
             asteroid.style.top = '-' + size + 'px';
-            asteroid.dataset.speed = Math.random() * 3 + 2; // Random speed
             
-            gameElement.appendChild(asteroid);
-            asteroids.push({
+            const speed = config.baseAsteroidSpeed + (gameState.level * 0.5);
+            asteroid.dataset.speed = Math.min(speed, config.maxAsteroidSpeed);
+            
+            elements.game.appendChild(asteroid);
+            gameState.asteroids.push({
                 element: asteroid,
                 x: parseInt(asteroid.style.left),
                 y: -size,
@@ -172,30 +419,30 @@
                 speed: parseFloat(asteroid.dataset.speed)
             });
         }
-        
-        function moveAsteroids() {
-            for (let i = asteroids.length - 1; i >= 0; i--) {
-                const asteroid = asteroids[i];
+
+        function updateAsteroids() {
+            for (let i = gameState.asteroids.length - 1; i >= 0; i--) {
+                const asteroid = gameState.asteroids[i];
                 asteroid.y += asteroid.speed;
                 asteroid.element.style.top = asteroid.y + 'px';
                 
-                // Remove asteroid if it goes off screen
+                // Remove if off screen
                 if (asteroid.y > 600) {
                     asteroid.element.remove();
-                    asteroids.splice(i, 1);
+                    gameState.asteroids.splice(i, 1);
                 }
             }
         }
-        
+
         function checkCollisions() {
             const shipRect = {
-                left: shipX,
-                right: shipX + shipWidth,
-                top: 520, // Bottom area of game
+                left: gameState.shipX,
+                right: gameState.shipX + 40,
+                top: 520,
                 bottom: 580
             };
             
-            for (const asteroid of asteroids) {
+            for (const asteroid of gameState.asteroids) {
                 const asteroidRect = {
                     left: asteroid.x,
                     right: asteroid.x + asteroid.size,
@@ -203,54 +450,203 @@
                     bottom: asteroid.y + asteroid.size
                 };
                 
-                // Simple collision detection
                 if (shipRect.left < asteroidRect.right &&
                     shipRect.right > asteroidRect.left &&
                     shipRect.top < asteroidRect.bottom &&
                     shipRect.bottom > asteroidRect.top) {
                     
-                    gameOver();
-                    return;
+                    handleCollision(asteroid);
+                    break;
                 }
             }
         }
-        
-        function gameOver() {
-            gameActive = false;
-            clearInterval(gameLoopId);
-            finalScoreElement.textContent = score;
-            gameOverElement.style.display = 'block';
+
+        function handleCollision(asteroid) {
+            // Create explosion
+            createExplosion(asteroid.x + asteroid.size/2, asteroid.y + asteroid.size/2);
             
-            // Explosion effect
-            shipElement.style.background = '#ff0000';
-            setTimeout(() => {
-                shipElement.style.display = 'none';
-            }, 200);
+            // Remove asteroid
+            asteroid.element.remove();
+            gameState.asteroids = gameState.asteroids.filter(a => a !== asteroid);
+            
+            // Play hit sound
+            if (config.soundEnabled) {
+                generateBeepSound();
+            }
+            
+            // Lose a life
+            gameState.lives--;
+            updateLivesDisplay();
+            
+            if (gameState.lives <= 0) {
+                gameOver();
+            } else {
+                // Flash ship on hit
+                elements.ship.style.background = '#ff4444';
+                setTimeout(() => {
+                    if (gameState.gameActive) {
+                        elements.ship.style.background = 'linear-gradient(to bottom, #4444ff, #000088)';
+                    }
+                }, 200);
+            }
         }
-        
+
+        function createExplosion(x, y) {
+            const explosion = document.createElement('div');
+            explosion.className = 'explosion';
+            explosion.style.left = x + 'px';
+            explosion.style.top = y + 'px';
+            elements.game.appendChild(explosion);
+            
+            // Create explosion particles
+            for (let i = 0; i < 15; i++) {
+                createParticle(
+                    x, y,
+                    Math.random() * 10 - 5,
+                    Math.random() * 10 - 5,
+                    ['#ff9900', '#ff4400', '#ffff00'][Math.floor(Math.random() * 3)],
+                    30
+                );
+            }
+            
+            setTimeout(() => explosion.remove(), 500);
+        }
+
+        function createParticle(x, y, vx, vy, color, life) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = x + 'px';
+            particle.style.top = y + 'px';
+            particle.style.background = color;
+            elements.game.appendChild(particle);
+            
+            gameState.particles.push({
+                element: particle,
+                x: x,
+                y: y,
+                vx: vx,
+                vy: vy,
+                life: life
+            });
+        }
+
+        function updateParticles() {
+            for (let i = gameState.particles.length - 1; i >= 0; i--) {
+                const p = gameState.particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life--;
+                
+                p.element.style.left = p.x + 'px';
+                p.element.style.top = p.y + 'px';
+                p.element.style.opacity = p.life / 30;
+                
+                if (p.life <= 0 || p.x < 0 || p.x > 800 || p.y < 0 || p.y > 600) {
+                    p.element.remove();
+                    gameState.particles.splice(i, 1);
+                }
+            }
+        }
+
+        function checkLevelUp() {
+            const newLevel = Math.floor(gameState.score / config.levelUpScore) + 1;
+            if (newLevel > gameState.level) {
+                gameState.level = newLevel;
+                elements.level.textContent = gameState.level;
+                
+                // Increase asteroid speed
+                gameState.asteroidSpeed = Math.min(
+                    config.baseAsteroidSpeed + (gameState.level * 0.5),
+                    config.maxAsteroidSpeed
+                );
+                
+                // Update speed display
+                if (gameState.level < 3) {
+                    elements.speed.textContent = 'Normal';
+                } else if (gameState.level < 5) {
+                    elements.speed.textContent = 'Fast';
+                } else if (gameState.level < 8) {
+                    elements.speed.textContent = 'Very Fast';
+                } else {
+                    elements.speed.textContent = 'INSANE!';
+                }
+                
+                // Level up effect
+                createParticle(400, 300, 0, 0, '#00ffaa', 60);
+            }
+        }
+
+        function updateLivesDisplay() {
+            const hearts = elements.lives.querySelectorAll('.heart');
+            hearts.forEach((heart, index) => {
+                heart.style.opacity = index < gameState.lives ? '1' : '0.3';
+                heart.style.animation = index < gameState.lives ? 'pulse 2s infinite' : 'none';
+            });
+        }
+
+        function gameOver() {
+            gameState.gameActive = false;
+            clearInterval(gameLoopId);
+            
+            elements.finalScore.textContent = gameState.score;
+            elements.finalLevel.textContent = gameState.level;
+            elements.gameOver.style.display = 'block';
+            
+            // Create big explosion
+            createExplosion(gameState.shipX + 20, 550);
+            elements.ship.style.display = 'none';
+        }
+
         function restartGame() {
-            // Reset variables
-            score = 0;
-            gameActive = true;
-            shipX = 380;
-            asteroids = [];
+            elements.gameOver.style.display = 'none';
+            startGame();
+        }
+
+        function showStartScreen() {
+            elements.gameOver.style.display = 'none';
+            elements.startScreen.style.display = 'flex';
+            resetGame();
+        }
+
+        function resetGame() {
+            gameState = {
+                score: 0,
+                lives: config.initialLives,
+                level: 1,
+                gameActive: false,
+                shipX: 380,
+                asteroids: [],
+                particles: [],
+                gameLoopId: null,
+                asteroidSpeed: config.baseAsteroidSpeed,
+                keysPressed: {}
+            };
+            
+            // Clear asteroids and particles
+            document.querySelectorAll('.asteroid, .particle, .explosion').forEach(el => el.remove());
             
             // Reset UI
-            scoreElement.textContent = '0';
-            gameOverElement.style.display = 'none';
-            shipElement.style.display = 'block';
-            shipElement.style.background = 'linear-gradient(to bottom, #4444ff, #000088)';
-            updateShipPosition();
+            elements.score.textContent = '0';
+            elements.level.textContent = '1';
+            elements.speed.textContent = 'Normal';
+            elements.ship.style.display = 'block';
+            elements.ship.style.background = 'linear-gradient(to bottom, #4444ff, #000088)';
+            elements.ship.style.left = '380px';
             
-            // Remove all asteroids
-            document.querySelectorAll('.asteroid').forEach(a => a.remove());
+            updateLivesDisplay();
             
-            // Restart game loop
-            clearInterval(gameLoopId);
-            gameLoopId = setInterval(gameLoop, 50);
+            if (gameLoopId) {
+                clearInterval(gameLoopId);
+            }
         }
-        
-        // Start the game when page loads
+
+        function toggleSound() {
+            config.soundEnabled = !config.soundEnabled;
+            const btn = document.querySelector('button[onclick="toggleSound()"]');
+            btn.textContent = config.soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+        }
+
+        // Initialize the game
         window.onload = init;
     </script>
 </body>
