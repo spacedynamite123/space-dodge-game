@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#04282c">
+<meta name="description" content="Space Dodge: every planet is a record, and your ship is the needle.">
+<title>Space Dodge</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230b4245' stroke='%237dffcf' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%237dffcf' stroke-width='1.2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffd9a0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=Tilt+Neon&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="menu">
+<div id="app">
+<canvas id="game" role="img" aria-label="The game"></canvas>
+
+<button type="button" id="hold" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+<p id="hint" role="status"></p>
+<p id="np" role="status"></p>
+
+<main id="menu" class="panel">
+  <h1>Space Dodge</h1>
+  <div id="sum"><p id="best"></p><p id="have"><span class="stars" id="mstars" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span class="got"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.5" cy="17.5" rx="4.2" ry="3.2"/><path d="M12.7 17V4c.6 3 5.3 3.4 5.3 7.4" fill="none"/></svg><b id="mnotes"></b></span></p></div>
+  <div class="go"><button type="button" id="play" class="big">Play</button><button type="button" id="mshop">Shop</button><button type="button" id="mmusic">Music</button><button type="button" id="mset">Settings</button></div>
+  <div id="now"><button type="button" id="tune" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="tunei" d="M7 5v14l12-7z"/></svg></button><p><b id="nname">Home Orbit theme</b><span id="nsub">Made for this game</span></p></div>
+</main>
+
+<section id="pause" class="panel" aria-labelledby="ph">
+  <h2 id="ph">Paused</h2><p id="where"></p>
+  <div id="pnow" hidden><p><b id="pname"></b>From your songs</p><button type="button" id="pnext" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5v14l10-7zM19 5v14"/></svg></button></div>
+  <div class="go" id="choices"><button type="button" id="resume" class="big">Resume</button><button type="button" id="restart">Restart</button><button type="button" id="pset">Settings</button><button type="button" id="quit">Quit</button></div>
+  <div id="sure" hidden><p>Quit this run? You will lose your score of <span id="lose"></span>.</p><div class="go"><button type="button" id="stay" class="big">Keep playing</button><button type="button" id="leave">Quit to menu</button></div></div>
+</section>
+
+<section id="over" class="panel" aria-labelledby="title">
+  <h2 id="title"></h2><div id="space"></div>
+  <p id="score"></p><p id="won"><span class="stars" id="ostars" role="img"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9z"/></svg></span><span class="got"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.5" cy="17.5" rx="4.2" ry="3.2"/><path d="M12.7 17V4c.6 3 5.3 3.4 5.3 7.4" fill="none"/></svg><b id="onotes"></b></span></p><p id="diff"></p><p id="who"></p>
+  <ul id="stats"></ul>
+  <button type="button" id="oshop" hidden>You can unlock a new ship</button>
+  <div class="go"><button type="button" id="again" class="big">Play again</button><button type="button" id="tomenu">Menu</button></div>
+</section>
+
+<section id="shop" class="panel" aria-labelledby="shh">
+  <div class="top"><button type="button" id="sback">Back</button><h2 id="shh">Shop</h2><span class="got"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="8.5" cy="17.5" rx="4.2" ry="3.2"/><path d="M12.7 17V4c.6 3 5.3 3.4 5.3 7.4" fill="none"/></svg><b id="snotes"></b></span></div>
+  <div id="stage"></div>
+  <div id="about" aria-live="polite"><h3 id="sname"></h3><p id="sabout"></p></div>
+  <div id="ships" role="group" aria-label="Ships"></div>
+  <button type="button" id="take" class="big"></button>
+</section>
+
+<section id="music" class="panel" aria-labelledby="muh">
+  <div class="top"><button type="button" id="ubak">Back</button><h2 id="muh">Music</h2></div>
+  <div class="seg" role="group" aria-label="What plays"><button type="button" data-m="0">Game music</button><button type="button" data-m="1">My songs</button></div>
+  <p id="theirs">One tune for Home Orbit and one for the Giant, both made for this game.</p>
+  <div id="mine">
+    <p id="none">Add music files from this device, and they play in the menu and while you fly. They stay on this device.</p>
+    <ul id="list"></ul>
+    <div id="flyrow" hidden><div class="set"><span id="lfv">Video</span><div class="seg" role="group" aria-labelledby="lfv"><button type="button" data-f="0">Off</button><button type="button" data-f="1">On</button></div></div><p>Off gives the game the whole screen. The song keeps playing.</p></div>
+    <button type="button" id="add">Add songs</button><input type="file" id="files" accept="audio/*,.mp3,.m4a,.aac,.ogg,.wav,.flac" multiple hidden>
+    <form id="tube" hidden><label for="link">Or paste a YouTube link</label><div><input type="text" id="link" inputmode="url" autocomplete="off" placeholder="youtube.com/watch?v=…"><button type="submit">Add</button></div>
+      <p id="first">From your first game: <button type="button" data-yt="fe2s-7IYg-0">Mount Olympus</button> <button type="button" data-yt="K4DyBUG242c">On &amp; On</button></p></form>
+    <p id="web" hidden>YouTube songs work in the <a href="https://spacedynamite123.github.io/space-dodge-game/new/" target="_blank" rel="noopener">web version</a>.</p>
+  </div>
+  <p id="mmsg" role="status"></p>
+</section>
+
+<section id="settings" class="panel" aria-labelledby="sh">
+  <div class="top"><button type="button" id="back">Back</button><h2 id="sh">Settings</h2></div>
+  <div class="rows">
+    <h3>Sound</h3>
+    <div class="set"><label for="vm">Music</label><input type="range" id="vm" min="0" max="100"><output id="vmo" for="vm"></output></div>
+    <div class="set"><label for="vf">Effects</label><input type="range" id="vf" min="0" max="100"><output id="vfo" for="vf"></output></div>
+    <h3>Feel</h3>
+    <canvas id="pv" role="img" aria-label="Preview: the ship dashes through a planet with the shake and glow you chose"></canvas>
+    <div class="set"><span id="lsh">Screen shake</span><div class="seg" role="group" aria-labelledby="lsh" data-o="shake"><button type="button" data-v="0">Off</button><button type="button" data-v="1">Soft</button><button type="button" data-v="2">Full</button></div></div>
+    <div class="set"><span id="lgl">Neon glow</span><div class="seg" role="group" aria-labelledby="lgl" data-o="glow"><button type="button" data-v="0.35">Low</button><button type="button" data-v="1">Medium</button><button type="button" data-v="1.9">High</button></div></div>
+    <div class="set"><span id="lfl">Bright flashes</span><div class="seg" role="group" aria-labelledby="lfl" data-o="flash"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+    <div class="set" id="buzzrow"><span id="lbz">Vibration</span><div class="seg" role="group" aria-labelledby="lbz" data-o="buzz"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+    <h3>Controls</h3>
+    <div class="keysonly">
+      <div class="set"><span>Move</span><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows</span></div>
+      <div class="set"><span>Shoot</span><button type="button" class="key" data-key="shoot"></button></div>
+      <div class="set"><span>Dash</span><button type="button" class="key" data-key="dash"></button></div>
+      <p id="keymsg" role="status">Click a key to change it.</p>
+    </div>
+    <div class="touchonly">
+      <canvas id="try" role="img" aria-label="Try your controls here: drag to move the ship, flick to dash"></canvas>
+      <div class="set"><label for="sm">Movement</label><input type="range" id="sm" min="50" max="200" step="5"><output id="smo" for="sm"></output></div>
+      <div class="set"><label for="sf">Flick</label><input type="range" id="sf" min="0" max="100" step="5"><output id="sfo" for="sf"></output></div>
+      <p>Higher means less effort from your finger.</p>
+      <div class="set"><span id="lau">Shoot by itself</span><div class="seg" role="group" aria-labelledby="lau" data-o="auto"><button type="button" data-v="0">Off</button><button type="button" data-v="1">On</button></div></div>
+      <p id="how">Press and hold anywhere to shoot. You can steer while you hold. A second finger also shoots, and a drag just flies.</p>
+    </div>
+    <div id="again0"><button type="button" id="reset">Restore defaults</button><p id="rmsg" role="status"></p></div>
+  </div>
+</section>
+
+</div>
+<aside id="video" aria-label="YouTube"><div id="frame"><div id="yt"></div></div><p id="vname"></p><button type="button" id="vnext">Next song</button><button type="button" id="vhide">Hide video</button></aside>
+
+<script src="js/game.js"></script>
+<script src="js/giant.js"></script>
+<script src="js/ships.js"></script>
+<script src="js/art.js"></script>
+<script src="js/tube.js"></script>
+<script src="js/songs.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/flick.js"></script>
+<script src="js/view.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
